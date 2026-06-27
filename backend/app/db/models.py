@@ -22,9 +22,14 @@ class User(Base):
     google_sub = Column(String(256), unique=True, nullable=False, index=True)
     email = Column(String(256), nullable=False, default="")
     display_name = Column(String(256), nullable=True)
-    avatar_url = Column(Text, nullable=True)  # Google profile picture URL
+    avatar_url = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     last_login_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    total_saved_eur = Column(Float, nullable=False, default=0.0, server_default="0.0")
+    total_wasted_eur = Column(Float, nullable=False, default=0.0, server_default="0.0")
+    last_waste_at = Column(DateTime, nullable=True)
+    items_rescued = Column(Integer, nullable=False, default=0, server_default="0")
 
     # Cascade delete so items are removed with the user.
     items = relationship(

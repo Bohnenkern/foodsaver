@@ -87,6 +87,48 @@ class ImageAnalysisResponse(BaseModel):
     message: str = "Analysis complete"
 
 
+# ── Manual item create / update ───────────────────────────────────────────────
+
+class ItemCreateManual(BaseModel):
+    """Payload for manually adding an item (no image, user_id from JWT)."""
+    name: str = Field(..., min_length=1, max_length=256)
+    category: str | None = None
+    expected_expiration_date: date | None = None
+    amount: float = Field(1.0, gt=0)
+    unit: Literal["ml", "g", "pcs"] = "pcs"
+    estimated_calories: int = Field(0, ge=0)
+    price: float | None = Field(None, ge=0)
+
+
+class ItemUpdate(BaseModel):
+    """Partial update — all fields optional."""
+    name: str | None = Field(None, min_length=1, max_length=256)
+    category: str | None = None
+    expected_expiration_date: date | None = None
+    amount: float | None = Field(None, gt=0)
+    unit: Literal["ml", "g", "pcs"] | None = None
+    estimated_calories: int | None = Field(None, ge=0)
+    price: float | None = Field(None, ge=0)
+
+
+class ConsumePartialRequest(BaseModel):
+    amount_consumed: float = Field(..., gt=0)
+
+
+class ConsumePartialResponse(BaseModel):
+    finalized: bool
+    item: ItemRead | None = None
+
+
+# ── Savings summary ───────────────────────────────────────────────────────────
+
+class SavingsSummaryResponse(BaseModel):
+    total_saved_eur: float
+    total_wasted_eur: float
+    items_rescued: int
+    streak_weeks: int
+
+
 # ── Generic ──────────────────────────────────────────────────────────────────
 
 class HealthResponse(BaseModel):
