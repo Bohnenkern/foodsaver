@@ -48,6 +48,7 @@ export interface SavingsSummary {
   total_saved_eur: number;
   total_wasted_eur: number;
   items_rescued: number;
+  items_wasted: number;
   streak_weeks: number;
 }
 

@@ -194,13 +194,17 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
           <span className="savings-score__card-sub">Wochen</span>
         </div>
 
-        <div className={`savings-score__card savings-score__card--${(savingsSummary?.total_wasted_eur ?? 0) > 0 ? 'red' : 'green'}`}>
-          <MetricIllustration type="savings" positive={(savingsSummary?.total_wasted_eur ?? 0) === 0} />
+        <div className={`savings-score__card savings-score__card--${(savingsSummary?.items_wasted ?? 0) > 0 ? 'red' : 'green'}`}>
+          <MetricIllustration type="savings" positive={(savingsSummary?.items_wasted ?? 0) === 0} />
           <span className="savings-score__card-value">
-            {savingsSummary ? `€${fmt(savingsSummary.total_wasted_eur)}` : '–'}
+            {savingsSummary ? savingsSummary.items_wasted : '–'}
           </span>
           <span className="savings-score__card-label">Weggeworfen</span>
-          <span className="savings-score__card-sub">Gesamtwert</span>
+          <span className="savings-score__card-sub">
+            {savingsSummary && savingsSummary.total_wasted_eur > 0
+              ? `€${fmt(savingsSummary.total_wasted_eur)} Verlust`
+              : 'Artikel insgesamt'}
+          </span>
         </div>
       </div>
 
