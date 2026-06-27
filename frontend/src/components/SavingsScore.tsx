@@ -30,11 +30,11 @@ export interface Level {
 }
 
 const LEVELS: Level[] = [
-  { index: 0, name: 'Beginner',        description: 'Erste Schritte' },
-  { index: 1, name: 'Conscious Eater', description: 'Bewusster Konsum' },
-  { index: 2, name: 'Waste Fighter',   description: 'Gegen Verschwendung' },
-  { index: 3, name: 'Food Hero',       description: 'Echter Unterschied' },
-  { index: 4, name: 'Zero Waste Legend', description: 'Inspirierend' },
+  { index: 0, name: 'Fresh Start',                description: 'Willkommen im FoodSaver Game' },
+  { index: 1, name: 'Habit Loading',              description: 'Gewohnheit entsteht, sieht man schon' },
+  { index: 2, name: 'Waste Fighter',              description: 'Du bist im Flow' },
+  { index: 3, name: 'Food Hero',                  description: 'Du kaufst smarter als die meisten' },
+  { index: 4, name: 'Grandmaster: Zero Waste Legend', description: 'Absolute legend status' },
 ];
 
 function getLevel(wasteRate: number, hasData: boolean): Level {
