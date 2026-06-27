@@ -20,9 +20,9 @@ class User(Base):
 
     user_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     display_name = Column(String(256))
-    email = Column(String(256), nullable=False, default="")
+    email = Column(String(256), unique=True, nullable=False, default="", index=True)
     password_hash = Column(String(256), nullable=False, default="")
-    google_id = Column(String(256))
+    google_sub = Column(String(256), unique=True, nullable=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Cascade delete so items are removed with the user.

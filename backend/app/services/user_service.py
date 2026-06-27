@@ -1,5 +1,8 @@
 """
 User service: business logic for user management.
+
+Google SSO stores Google's stable subject in google_sub. The internal user_id
+remains an auto-incrementing integer primary key used by foreign keys and JWTs.
 """
 
 import base64
@@ -60,8 +63,55 @@ def get_user_by_user_id(db: Session, user_id: int) -> models.User | None:
     return db.query(models.User).filter(models.User.user_id == user_id).first()
 
 
+def get_user_by_email(db: Session, email: str) -> models.User | None:
+    """Return the User matching an email address."""
+    return db.query(models.User).filter(models.User.email == email).first()
+
+
+def get_user_by_google_sub(db: Session, google_sub: str) -> models.User | None:
+    """Return the User matching Google's stable `sub` identifier."""
+    return db.query(models.User).filter(models.User.google_sub == google_sub).first()
+
+
+def upsert_by_google_sub(
+    db: Session,
+    google_sub: str,
+    email: str,
+    display_name: str | None = None,
+    avatar_url: str | None = None,
+) -> models.User:
+    """Create, update, or link a user based on Google `sub` and email."""
+    user = get_user_by_google_sub(db, google_sub)
+
+    if user is None:
+        user = get_user_by_email(db, email)
+        if user is None:
+            user = models.User(
+                google_sub=google_sub,
+                email=email,
+                display_name=display_name,
+                avatar_url=avatar_url,
+            )
+            db.add(user)
+            logger.info("New user registered via Google SSO: email=%s", email)
+        else:
+            user.google_sub = google_sub
+            user.display_name = display_name or user.display_name
+            user.avatar_url = avatar_url or user.avatar_url
+            logger.info("Linked existing email user to Google SSO: email=%s", email)
+    else:
+        user.display_name = display_name or user.display_name
+        user.avatar_url = avatar_url or user.avatar_url
+        logger.debug("Existing Google user logged in: email=%s", email)
+
+    user.last_login_at = datetime.utcnow()
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 def create_user(db: Session, payload: UserCreate) -> models.User:
-    """Create a new user. user_id is assigned by the database."""
+    """Create a new email/password user. user_id is assigned by the database."""
     user = models.User(
         display_name=payload.display_name,
         email=payload.email or "",
@@ -76,10 +126,7 @@ def create_user(db: Session, payload: UserCreate) -> models.User:
 
 
 def upsert_user(db: Session, payload: UserCreate) -> models.User:
-    """
-    Backward-compatible entry point for the login route.
-    With auto-increment user_id, creation no longer accepts a caller-provided ID.
-    """
+    """Backward-compatible entry point."""
     return create_user(db, payload)
 
 
