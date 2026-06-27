@@ -133,7 +133,7 @@ class SavingsSummaryResponse(BaseModel):
     total_wasted_eur: float
     items_rescued: int
     items_wasted: int
-    streak_weeks: int
+    streak_days: int
 
 
 # ── Generic ──────────────────────────────────────────────────────────────────

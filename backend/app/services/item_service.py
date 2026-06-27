@@ -278,20 +278,19 @@ def consume_partial(db: Session, item_id: int, user_id: str, amount_consumed: fl
 def get_savings_summary(db: Session, user_id: str) -> dict:
     user = db.query(models.User).filter(models.User.user_id == user_id).first()
     if user is None:
-        return {"total_saved_eur": 0.0, "total_wasted_eur": 0.0, "items_rescued": 0, "items_wasted": 0, "streak_weeks": 0}
+        return {"total_saved_eur": 0.0, "total_wasted_eur": 0.0, "items_rescued": 0, "items_wasted": 0, "streak_days": 0}
 
     now = datetime.now(timezone.utc)
     if user.last_waste_at is None:
         ref = user.created_at.replace(tzinfo=timezone.utc)
-        streak_weeks = int((now - ref).days / 7)
     else:
         ref = user.last_waste_at.replace(tzinfo=timezone.utc)
-        streak_weeks = int((now - ref).days / 7)
+    streak_days = (now - ref).days
 
     return {
         "total_saved_eur": user.total_saved_eur or 0.0,
         "total_wasted_eur": user.total_wasted_eur or 0.0,
         "items_rescued": user.items_rescued or 0,
         "items_wasted": user.items_wasted or 0,
-        "streak_weeks": streak_weeks,
+        "streak_days": streak_days,
     }
