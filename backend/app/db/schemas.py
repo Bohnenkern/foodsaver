@@ -30,6 +30,18 @@ class UserRead(UserBase):
 
     model_config = ConfigDict(from_attributes=True)
 
+class UserRegister(BaseModel):
+    email: str
+    display_name: str | None = None
+    password: str
+    
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
 
 # ── Product ──────────────────────────────────────────────────────────────────
 
