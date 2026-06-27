@@ -9,8 +9,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.db.schemas import UserCreate, UserRead, UserLogin, UserRegister, TokenResponse
 from app.services import user_service
-from app.core.security import decode_access_token
-from fastapi import APIRouter, Depends, HTTPException, status, Header
+from app.core.security import get_current_user
 
 
 logger = logging.getLogger(__name__)
@@ -37,6 +36,11 @@ def login(payload: UserCreate, db: Session = Depends(get_db)) -> UserRead:
     return UserRead.model_validate(user)
 
 
+@router.get("/me", response_model=UserRead, summary="Get currently authenticated user")
+def get_me(current_user=Depends(get_current_user)) -> UserRead:
+    return UserRead.model_validate(current_user)
+
+
 @router.get(
     "/{user_id}",
     response_model=UserRead,
@@ -52,14 +56,7 @@ def get_user(user_id: str, db: Session = Depends(get_db)) -> UserRead:
     return UserRead.model_validate(user)
 
 #@router.post("/register", response_model=UserRead, status_code=201)
-#def register(payload: UserRegister, db: Session = Depends(get_db)):
+def register(payload: UserRegister, db: Session = Depends(get_db)):
     # TODO: warten auf DB → user_service.register_user(db, payload)
  #   raise HTTPException(status_code=501, detail="Not implemented yet")
 
-@router.get("/me", response_model=dict)
-def get_me(authorization: str = Header(...)):
-    token = authorization.removeprefix("Bearer ")
-    try:
-        return decode_access_token(token)
-    except Exception:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
