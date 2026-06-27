@@ -10,18 +10,28 @@ import '../styles/ImageUploader.css';
 
 interface ImageUploaderProps {
   onAnalysisComplete: (products: Product[]) => void;
+  initialFile?: File | null;
+  onCancel?: () => void;
 }
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete }) => {
-  const [preview, setPreview]         = useState<string | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete, initialFile = null, onCancel }) => {
+  const [preview, setPreview]         = useState<string | null>(initialFile ? URL.createObjectURL(initialFile) : null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(initialFile);
   const [isDragging, setIsDragging]   = useState(false);
   const [isAnalysing, setIsAnalysing] = useState(false);
   const [errorMsg, setErrorMsg]       = useState<string | null>(null);
   const [successMsg, setSuccessMsg]   = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (initialFile) {
+      setSelectedFile(initialFile);
+      setPreview(URL.createObjectURL(initialFile));
+      setErrorMsg(null);
+    }
+  }, [initialFile]);
 
   const processFile = (file: File) => {
     if (!ACCEPTED_TYPES.includes(file.type)) {
@@ -74,13 +84,14 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete }) => 
     setErrorMsg(null);
     setSuccessMsg(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (onCancel) onCancel();
   };
 
   return (
-    <div className="image-uploader">
+    <div className="image-uploader" style={{ boxShadow: 'none', padding: '0' }}>
       <h2 className="image-uploader__title">📸 Scan Your Groceries</h2>
       <p className="image-uploader__subtitle">
-        Take a photo of your groceries and let AI estimate the expiry dates.
+        Take a photo of your groceries or receipt and let AI estimate the expiry dates.
       </p>
 
       {!preview && (

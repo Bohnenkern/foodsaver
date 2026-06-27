@@ -6,12 +6,16 @@ import { useUser } from '../context/UserContext';
 import { useProducts } from '../hooks/useProducts';
 import ImageUploader from '../components/ImageUploader';
 import ProductList from '../components/ProductList';
+import FloatingActionMenu from '../components/FloatingActionMenu';
+import Modal from '../components/Modal';
 import type { Product } from '../types';
 import '../styles/DashboardPage.css';
 
 const DashboardPage: React.FC = () => {
   const { user } = useUser();
   const { products, isLoading, error, fetchProducts, addProducts, removeProduct } = useProducts();
+  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [cameraFile, setCameraFile] = React.useState<File | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -62,12 +66,32 @@ const DashboardPage: React.FC = () => {
       {error && (
         <div className="dashboard__error" role="alert">⚠️ {error}</div>
       )}
-      <section className="dashboard__upload-section">
-        <ImageUploader onAnalysisComplete={handleAnalysisComplete} />
-      </section>
-      <section className="dashboard__list-section">
+      <section className="dashboard__list-section" style={{ maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
         <ProductList products={products} isLoading={isLoading} onDelete={handleDelete} />
       </section>
+
+      <FloatingActionMenu 
+        onUploadPhoto={() => { 
+          setCameraFile(null); 
+          setIsModalOpen(true); 
+        }} 
+        onTakePhoto={(f) => { 
+          setCameraFile(f); 
+          setIsModalOpen(true); 
+        }} 
+      />
+
+      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setCameraFile(null); }}>
+        <ImageUploader 
+          initialFile={cameraFile}
+          onCancel={() => { setIsModalOpen(false); setCameraFile(null); }}
+          onAnalysisComplete={(p) => { 
+            handleAnalysisComplete(p); 
+            setIsModalOpen(false); 
+            setCameraFile(null); 
+          }} 
+        />
+      </Modal>
     </div>
   );
 };
