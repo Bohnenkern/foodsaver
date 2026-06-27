@@ -1,5 +1,7 @@
 /**
  * useProducts – custom hook for fetching and managing user products.
+ * User identity comes from the JWT (handled by the API client interceptor),
+ * so no userId parameter is needed in any call.
  */
 import { useState, useCallback } from 'react';
 import { productsApi } from '../api/client';
@@ -9,9 +11,9 @@ interface UseProductsReturn {
   products: Product[];
   isLoading: boolean;
   error: string | null;
-  fetchProducts: (userId: string) => Promise<void>;
+  fetchProducts: () => Promise<void>;
   addProducts: (newProducts: Product[]) => void;
-  removeProduct: (productId: number, userId: string) => Promise<void>;
+  removeProduct: (productId: number) => Promise<void>;
 }
 
 export const useProducts = (): UseProductsReturn => {
@@ -19,11 +21,11 @@ export const useProducts = (): UseProductsReturn => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchProducts = useCallback(async (userId: string) => {
+  const fetchProducts = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await productsApi.list(userId);
+      const data = await productsApi.list();
       setProducts(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load products');
@@ -35,7 +37,6 @@ export const useProducts = (): UseProductsReturn => {
   const addProducts = useCallback((newProducts: Product[]) => {
     setProducts((prev) => {
       const merged = [...newProducts, ...prev];
-      // Re-sort: soonest expiry first, null dates last
       return merged.sort((a, b) => {
         if (!a.estimated_expiry_date) return 1;
         if (!b.estimated_expiry_date) return -1;
@@ -44,9 +45,9 @@ export const useProducts = (): UseProductsReturn => {
     });
   }, []);
 
-  const removeProduct = useCallback(async (productId: number, userId: string) => {
+  const removeProduct = useCallback(async (productId: number) => {
     try {
-      await productsApi.delete(productId, userId);
+      await productsApi.delete(productId);
       setProducts((prev) => prev.filter((p) => p.id !== productId));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete product');

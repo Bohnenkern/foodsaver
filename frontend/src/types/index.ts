@@ -2,9 +2,19 @@
 
 export interface User {
   id: number;
-  user_id: string;
+  user_id: string;       // = google_sub
+  email: string;
   display_name: string | null;
+  avatar_url: string | null;
   created_at: string;
+  last_login_at: string;
+}
+
+export interface AuthSession {
+  access_token: string;
+  token_type: string;
+  expires_in: number;    // seconds
+  user: User;
 }
 
 export interface Product {

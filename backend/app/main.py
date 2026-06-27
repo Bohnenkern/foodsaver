@@ -1,12 +1,5 @@
 """
 FastAPI application entry point.
-
-Responsibilities:
-- Create the FastAPI app instance with metadata.
-- Register CORS middleware.
-- Mount all API routers.
-- Initialise the database on startup.
-- Expose a /health endpoint.
 """
 
 from contextlib import asynccontextmanager
@@ -17,7 +10,8 @@ from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.db.database import init_db
 from app.db.schemas import HealthResponse
-from app.api.routes import users, products, images
+from app.api.routes import products, images
+from app.api.routes import auth
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 setup_logging()
@@ -31,7 +25,6 @@ async def lifespan(app: FastAPI):
     """Run startup tasks before yielding control to the app, then teardown."""
     init_db()
     yield
-    # Add teardown logic here when needed (e.g. close connection pools)
 
 
 # ── App instance ──────────────────────────────────────────────────────────────
@@ -57,7 +50,7 @@ app.add_middleware(
 # ── Routers ───────────────────────────────────────────────────────────────────
 API_PREFIX = "/api"
 
-app.include_router(users.router, prefix=API_PREFIX)
+app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(products.router, prefix=API_PREFIX)
 app.include_router(images.router, prefix=API_PREFIX)
 
@@ -70,13 +63,9 @@ app.include_router(images.router, prefix=API_PREFIX)
     summary="Health check",
 )
 def health() -> HealthResponse:
-    return HealthResponse(
-        status="ok",
-        environment=settings.APP_ENV,
-    )
+    return HealthResponse(status="ok", environment=settings.APP_ENV)
 
 
-# ── Root redirect hint ────────────────────────────────────────────────────────
 @app.get("/", include_in_schema=False)
 def root():
     return {"message": "FoodSaver API is running. See /docs for the API reference."}
