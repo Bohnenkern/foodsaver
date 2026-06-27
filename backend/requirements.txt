@@ -6,12 +6,11 @@ uvicorn[standard]==0.32.1
 sqlalchemy==2.0.36
 aiosqlite==0.20.0           # async SQLite driver (future use)
 
-# ── Validation & settings ─────────────────────────────────────────────────────
-pydantic==2.10.3
-pydantic-settings==2.6.1
-
-# ── OpenAI ───────────────────────────────────────────────────────────────────
-openai==1.57.4
+# ── AI Agents & LLM ──────────────────────────────────────────────────────────
+pydantic-ai         # Core AI agent framework
+pydantic
+pydantic-settings
+openai
 
 # ── Authentication ────────────────────────────────────────────────────────────
 google-auth==2.40.1         # verify Google ID tokens (uses Google's public keys)

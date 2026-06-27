@@ -34,7 +34,7 @@ export interface Product {
 }
 
 export interface ImageAnalysisResponse {
-  products: Product[];
+  items: Product[]; // backend returns 'items' key
   message: string;
 }
 

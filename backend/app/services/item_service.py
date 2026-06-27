@@ -1,14 +1,13 @@
 """
-item service: business logic for food item management.
+Item service: business logic for food item management.
 
 Responsibilities:
-- Build and send the LLM prompt for image analysis.
+- Build and send the LLM prompt for image analysis (supports food photos AND store receipts).
 - Parse LLM JSON output into DetectedItem schemas.
 - Persist detected items to the database.
 - Retrieve user-specific items sorted by expiry date.
 """
 
-import json
 import logging
 from datetime import date
 from sqlalchemy.orm import Session
@@ -19,24 +18,29 @@ from app.services.llm import call_llm, encode_image_to_base64, LLMError
 
 logger = logging.getLogger(__name__)
 
-# Prompts
+# ── Prompts ───────────────────────────────────────────────────────────────────
 
 SYSTEM_PROMPT = (
-    "You are a food expiry date estimator. The user provides an image of groceries "
-    "or food items. Your job is to identify each item and estimate its expiry "
-    "date based on the item type and common knowledge about shelf life."
+    "You are an intelligent grocery assistant. The user provides an image of groceries, "
+    "food items, OR a store receipt (Kassenzettel). Your job is to identify each product "
+    "and estimate its expiry date based on the product type and common knowledge about shelf life."
 )
 
 ANALYSIS_PROMPT = """
-Analyse the image and identify all food items visible.
+Analyse the image. It can be a photo of physical food products OR a store receipt (Kassenzettel).
+Identify all food items. If it is a receipt, extract the exact product names, prices, and weights/amounts printed on it.
 
 For each item return:
-- name: item name (string)
+- name: item name (string). Make receipt abbreviations readable if possible.
 - category: food category, e.g. "Dairy", "Vegetables", "Meat", "Bakery", "Canned goods" (string or null)
-- estimated_expiry_date: ISO date string (YYYY-MM-DD) estimating when the item expires.
+- expected_expiration_date: ISO date string (YYYY-MM-DD) estimating when the item expires.
   Base your estimate on today's date ({today}) and typical shelf life for that item type.
   If a visible expiry date is shown on the packaging, use that.
-- confidence_score: float 0.0-1.0 indicating how confident you are in the estimate.
+- amount: estimated or read quantity (float). E.g. 500 for 500g.
+- unit: must be exactly "ml", "g", or "pcs". Use "pcs" for piece/count, "ml" for liquids, "g" for solids.
+- estimated_calories: estimated total calories for the given amount (integer).
+- price: realistic price in EUR (float or null). If it is a receipt, use the exact printed price!
+- confidence_score: float 0.0–1.0 indicating how confident you are in the estimate.
 
 Respond ONLY with valid JSON in this exact structure:
 {{
@@ -44,7 +48,11 @@ Respond ONLY with valid JSON in this exact structure:
     {{
       "name": "...",
       "category": "...",
-      "estimated_expiry_date": "YYYY-MM-DD",
+      "expected_expiration_date": "YYYY-MM-DD",
+      "amount": 500.0,
+      "unit": "g",
+      "estimated_calories": 250,
+      "price": 1.99,
       "confidence_score": 0.85
     }}
   ]
@@ -52,29 +60,31 @@ Respond ONLY with valid JSON in this exact structure:
 """.strip()
 
 
-# Analysis
+# ── Analysis ──────────────────────────────────────────────────────────────────
 
 
 async def analyse_image(
     db: Session,
-    user_id: int,
+    user_id: str,
     image_bytes: bytes,
     image_media_type: str = "image/jpeg",
+    image_path: str | None = None,
 ) -> list[models.Item]:
     """
     Analyse an uploaded food image via LLM and persist detected items.
 
     Parameters
     ----------
-    db            : Active database session.
-    user_id       : ID of the user who uploaded the image.
-    image_bytes   : Raw bytes of the uploaded image.
-    image_media_type : MIME type (image/jpeg, image/png, etc.).
+    db               : Active database session.
+    user_id          : ID of the user who uploaded the image (= google_sub string).
+    image_bytes      : Raw bytes of the uploaded image.
+    image_media_type : MIME type (image/jpeg, image/png, …).
+    image_path       : Optional storage path of the saved image file.
 
     Returns
     -------
     list[models.Item]
-        Newly created item records, sorted by estimated_expiry_date ASC.
+        Newly created item records, sorted by expected_expiration_date ASC.
     """
     today = date.today().isoformat()
     prompt = ANALYSIS_PROMPT.format(today=today)
@@ -98,41 +108,43 @@ async def analyse_image(
     logger.info("LLM detected %d items", len(detected_raw))
 
     items: list[models.Item] = []
-    for item in detected_raw:
+    for entry in detected_raw:
         try:
-            parsed = DetectedItem.model_validate(item)
+            parsed = DetectedItem.model_validate(entry)
         except Exception as exc:
-            logger.warning("Skipping malformed item entry %s: %s", item, exc)
+            logger.warning("Skipping malformed item entry %s: %s", entry, exc)
             continue
 
         item = models.Item(
             user_id=user_id,
             name=parsed.name,
             category=parsed.category,
-            estimated_expiry_date=parsed.estimated_expiry_date,
-            price=parsed.price,
+            expected_expiration_date=parsed.expected_expiration_date,
             amount=parsed.amount,
             unit=parsed.unit,
             status=parsed.status,
             estimated_calories=parsed.estimated_calories,
+            price=parsed.price,
+            confidence_score=parsed.confidence_score,
+            image_path=image_path,
         )
         db.add(item)
         items.append(item)
 
     db.commit()
-    for p in items:
-        db.refresh(p)
+    for item in items:
+        db.refresh(item)
 
     logger.info("Persisted %d items for user_id=%s", len(items), user_id)
-    return sorted(items, key=lambda p: (p.estimated_expiry_date is None, p.estimated_expiry_date))
+    return sorted(items, key=lambda p: (p.expected_expiration_date is None, p.expected_expiration_date))
 
 
-# Retrieval
+# ── Retrieval ─────────────────────────────────────────────────────────────────
 
 
 def get_items_for_user(
     db: Session,
-    user_id: int,
+    user_id: str,
     skip: int = 0,
     limit: int = 200,
 ) -> list[models.Item]:
@@ -144,8 +156,8 @@ def get_items_for_user(
         db.query(models.Item)
         .filter(models.Item.user_id == user_id)
         .order_by(
-            models.Item.estimated_expiry_date.is_(None),
-            models.Item.estimated_expiry_date.asc(),
+            models.Item.expected_expiration_date.is_(None),
+            models.Item.expected_expiration_date.asc(),
         )
         .offset(skip)
         .limit(limit)
@@ -153,9 +165,9 @@ def get_items_for_user(
     )
 
 
-def delete_item(db: Session, item_id: int, user_id: int) -> bool:
+def delete_item(db: Session, item_id: int, user_id: str) -> bool:
     """
-    Delete a item by ID, scoped to the owning user.
+    Delete an item by ID, scoped to the owning user.
     Returns True if deleted, False if not found.
     """
     item = (

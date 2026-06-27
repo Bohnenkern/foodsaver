@@ -3,15 +3,15 @@ FastAPI application entry point.
 """
 
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes import auth, images, products
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.db.database import init_db
 from app.db.schemas import HealthResponse
-from app.api.routes import products, images
-from app.api.routes import auth
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 setup_logging()
