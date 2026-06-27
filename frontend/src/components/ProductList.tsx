@@ -11,9 +11,13 @@ interface ProductListProps {
   products: Product[];
   isLoading: boolean;
   onDelete?: (id: number) => void;
+  onConsume?: (id: number) => void;
+  onWaste?: (id: number) => void;
+  onConsumePartial?: (id: number, amount: number) => void;
+  onEdit?: (product: Product) => void;
 }
 
-const ProductList: React.FC<ProductListProps> = ({ products, isLoading, onDelete }) => {
+const ProductList: React.FC<ProductListProps> = ({ products, isLoading, onDelete, onConsume, onWaste, onConsumePartial, onEdit }) => {
   if (isLoading) {
     return (
       <div className="product-list product-list--loading">
@@ -47,6 +51,10 @@ const ProductList: React.FC<ProductListProps> = ({ products, isLoading, onDelete
             key={product.id}
             product={product}
             onDelete={onDelete}
+            onConsume={onConsume}
+            onWaste={onWaste}
+            onConsumePartial={onConsumePartial}
+            onEdit={onEdit}
           />
         ))}
       </div>

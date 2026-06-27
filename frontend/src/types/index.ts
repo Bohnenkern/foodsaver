@@ -43,3 +43,25 @@ export interface ApiError {
 }
 
 export type ExpiryStatus = 'critical' | 'warning' | 'ok' | 'unknown';
+
+export interface SavingsSummary {
+  total_saved_eur: number;
+  total_wasted_eur: number;
+  items_rescued: number;
+  streak_weeks: number;
+}
+
+export interface ItemCreateManual {
+  name: string;
+  category: string | null;
+  expected_expiration_date: string | null;
+  amount: number;
+  unit: 'ml' | 'g' | 'pcs';
+  estimated_calories: number;
+  price: number | null;
+}
+
+export interface ConsumePartialResponse {
+  finalized: boolean;
+  item: Product | null;
+}

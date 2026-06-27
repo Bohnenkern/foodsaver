@@ -14,6 +14,10 @@ import '../styles/ProductCard.css';
 interface ProductCardProps {
   product: Product;
   onDelete?: (id: number) => void;
+  onConsume?: (id: number) => void;
+  onWaste?: (id: number) => void;
+  onConsumePartial?: (id: number, amount: number) => void;
+  onEdit?: (product: Product) => void;
 }
 
 function getExpiryStatus(expiryDateStr: string | null): ExpiryStatus {
@@ -81,7 +85,8 @@ function getCategoryIcon(category: string | null): string {
   return CATEGORY_ICONS[category.toLowerCase()] ?? '🛒';
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete, onConsume, onWaste, onConsumePartial, onEdit }) => {
+  const [partialAmount, setPartialAmount] = React.useState<string>('');
   const status = getExpiryStatus(product.expected_expiration_date);
   const daysLabel = getDaysRemaining(product.expected_expiration_date);
   const expiryLabel = formatExpiryDate(product.expected_expiration_date);
@@ -112,20 +117,60 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete }) => {
           )}
         </div>
 
-        <div className="product-card__meta" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
+        <div className="product-card__meta">
           <span className="product-card__meta-item">⚖️ {product.amount} {product.unit}</span>
           {product.price !== null && (
             <span className="product-card__meta-item">💶 {product.price.toFixed(2)} €</span>
           )}
           <span className="product-card__meta-item">🔥 {product.estimated_calories} kcal</span>
-          <span className="product-card__meta-item" style={{ textTransform: 'capitalize' }}>📦 {product.status}</span>
         </div>
 
+        {/* ── Partial consume (only for g / ml) ─────────────────────────── */}
+        {onConsumePartial && product.unit !== 'pcs' && (
+          <div className="product-card__partial">
+            <input
+              className="product-card__partial-input"
+              type="number"
+              min="0.01"
+              step="any"
+              placeholder={`${product.unit} gegessen`}
+              value={partialAmount}
+              onChange={(e) => setPartialAmount(e.target.value)}
+            />
+            <button
+              className="product-card__partial-btn"
+              onClick={() => {
+                const amt = parseFloat(partialAmount);
+                if (amt > 0) { onConsumePartial(product.id, amt); setPartialAmount(''); }
+              }}
+            >
+              Teilmenge
+            </button>
+          </div>
+        )}
+
+        {/* ── Action buttons ─────────────────────────────────────────────── */}
+        <div className="product-card__actions">
+          {onConsume && (
+            <button className="product-card__action-btn product-card__action-btn--consume" onClick={() => onConsume(product.id)}>
+              Aufgegessen
+            </button>
+          )}
+          {onWaste && (
+            <button className="product-card__action-btn product-card__action-btn--waste" onClick={() => onWaste(product.id)}>
+              Weggeworfen
+            </button>
+          )}
+          {onEdit && (
+            <button className="product-card__action-btn product-card__action-btn--edit" onClick={() => onEdit(product)}>
+              Bearbeiten
+            </button>
+          )}
+        </div>
       </div>
 
       {onDelete && (
         <button
-          id={`delete-product-${product.id}`}
           className="product-card__delete-btn"
           onClick={() => onDelete(product.id)}
           aria-label={`Delete ${product.name}`}
