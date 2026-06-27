@@ -13,6 +13,11 @@ pydantic-settings==2.6.1
 # ── OpenAI ───────────────────────────────────────────────────────────────────
 openai==1.57.4
 
+# ── Authentication ────────────────────────────────────────────────────────────
+google-auth==2.40.1         # verify Google ID tokens (uses Google's public keys)
+requests==2.32.3            # required by google-auth transport
+python-jose[cryptography]==3.3.0  # sign & verify our own JWTs
+
 # ── File handling ─────────────────────────────────────────────────────────────
 python-multipart==0.0.19    # multipart/form-data (file uploads)
 Pillow==11.0.0              # image validation / processing

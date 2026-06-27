@@ -16,19 +16,34 @@ from pydantic import BaseModel, Field, ConfigDict
 
 
 class UserBase(BaseModel):
-    user_id: str = Field(..., min_length=1, max_length=128, description="Unique user identifier")
-    display_name: str | None = Field(None, max_length=256)
-
-
-class UserCreate(UserBase):
-    pass
+    user_id: str = Field(..., description="Internal user identifier (= google_sub)")
+    email: str
+    display_name: str | None = None
+    avatar_url: str | None = None
 
 
 class UserRead(UserBase):
     id: int
     created_at: datetime
+    last_login_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# ── Authentication ────────────────────────────────────────────────────────────
+
+
+class GoogleAuthRequest(BaseModel):
+    """Payload sent by the frontend after Google sign-in."""
+    credential: str = Field(..., description="Google ID token (JWT) from the frontend")
+
+
+class TokenResponse(BaseModel):
+    """Returned to the client after successful Google authentication."""
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int  # seconds
+    user: UserRead
 
 
 # ── Product ──────────────────────────────────────────────────────────────────
@@ -60,7 +75,6 @@ class ProductRead(ProductBase):
 
 class DetectedProduct(BaseModel):
     """Single product as returned by the LLM."""
-
     name: str
     category: str | None = None
     estimated_expiry_date: date | None = None
@@ -69,7 +83,6 @@ class DetectedProduct(BaseModel):
 
 class ImageAnalysisResponse(BaseModel):
     """Response returned by the image analysis endpoint."""
-
     products: list[ProductRead]
     raw_llm_response: dict[str, Any] | None = None
     message: str = "Analysis complete"

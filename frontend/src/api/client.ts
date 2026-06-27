@@ -1,20 +1,33 @@
 /**
  * Central Axios client.
- * All API calls go through this instance so the base URL is configured once.
- * The base URL is read from the Vite environment variable VITE_API_URL.
+ *
+ * - Reads VITE_API_URL for the base URL (falls back to localhost:8000).
+ * - Automatically attaches the Bearer JWT from localStorage to every request.
+ * - Normalises all API errors into a consistent Error object.
  */
 import axios from 'axios';
-import type { User, Product, ImageAnalysisResponse } from '../types';
+import type { AuthSession, Product, ImageAnalysisResponse } from '../types';
+
+// ── Axios instance ────────────────────────────────────────────────────────────
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
-  timeout: 60_000, // 60 s – image analysis can take a while
-  headers: {
-    Accept: 'application/json',
-  },
+  timeout: 60_000,
+  headers: { Accept: 'application/json' },
+});
+
+// ── Request interceptor – attach JWT ──────────────────────────────────────────
+
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('foodsaver_access_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 // ── Response interceptor – normalise errors ───────────────────────────────────
+
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -26,20 +39,17 @@ apiClient.interceptors.response.use(
   }
 );
 
-// ── User API ──────────────────────────────────────────────────────────────────
+// ── Auth API ──────────────────────────────────────────────────────────────────
 
-export const usersApi = {
-  /** Create or retrieve a user by user_id (simulated login). */
-  login: async (userId: string, displayName?: string): Promise<User> => {
-    const { data } = await apiClient.post<User>('/api/users/login', {
-      user_id: userId,
-      display_name: displayName ?? userId,
+export const authApi = {
+  /**
+   * Exchange a Google ID token for our own JWT session.
+   * Called right after the Google Sign-In popup returns a credential.
+   */
+  googleLogin: async (credential: string): Promise<AuthSession> => {
+    const { data } = await apiClient.post<AuthSession>('/api/auth/google', {
+      credential,
     });
-    return data;
-  },
-
-  getUser: async (userId: string): Promise<User> => {
-    const { data } = await apiClient.get<User>(`/api/users/${userId}`);
     return data;
   },
 };
@@ -47,18 +57,14 @@ export const usersApi = {
 // ── Products API ──────────────────────────────────────────────────────────────
 
 export const productsApi = {
-  /** Fetch all products for a user, sorted by expiry date (backend handles sort). */
-  list: async (userId: string): Promise<Product[]> => {
-    const { data } = await apiClient.get<Product[]>('/api/products', {
-      params: { user_id: userId },
-    });
+  /** Fetch all products for the current user, sorted by expiry date. */
+  list: async (): Promise<Product[]> => {
+    const { data } = await apiClient.get<Product[]>('/api/products');
     return data;
   },
 
-  delete: async (productId: number, userId: string): Promise<void> => {
-    await apiClient.delete(`/api/products/${productId}`, {
-      params: { user_id: userId },
-    });
+  delete: async (productId: number): Promise<void> => {
+    await apiClient.delete(`/api/products/${productId}`);
   },
 };
 
@@ -67,11 +73,10 @@ export const productsApi = {
 export const imagesApi = {
   /**
    * Upload an image and run LLM analysis.
-   * Returns the list of detected products sorted by expiry date.
+   * The Bearer token is added automatically by the request interceptor.
    */
-  analyze: async (userId: string, file: File): Promise<ImageAnalysisResponse> => {
+  analyze: async (file: File): Promise<ImageAnalysisResponse> => {
     const form = new FormData();
-    form.append('user_id', userId);
     form.append('file', file);
 
     const { data } = await apiClient.post<ImageAnalysisResponse>(

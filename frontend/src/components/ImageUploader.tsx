@@ -1,7 +1,7 @@
 /**
  * ImageUploader – drag-and-drop + click-to-upload component.
- * Shows a preview of the selected image before uploading.
- * Calls the image analysis API and passes results up via onAnalysisComplete.
+ * The Bearer token is attached automatically by the Axios interceptor,
+ * so no userId prop is needed here.
  */
 import React, { useCallback, useRef, useState } from 'react';
 import { imagesApi } from '../api/client';
@@ -9,19 +9,18 @@ import type { Product } from '../types';
 import '../styles/ImageUploader.css';
 
 interface ImageUploaderProps {
-  userId: string;
   onAnalysisComplete: (products: Product[]) => void;
 }
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-const ImageUploader: React.FC<ImageUploaderProps> = ({ userId, onAnalysisComplete }) => {
-  const [preview, setPreview] = useState<string | null>(null);
+const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete }) => {
+  const [preview, setPreview]         = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const [isDragging, setIsDragging]   = useState(false);
   const [isAnalysing, setIsAnalysing] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg]       = useState<string | null>(null);
+  const [successMsg, setSuccessMsg]   = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processFile = (file: File) => {
@@ -36,8 +35,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ userId, onAnalysisComplet
     setErrorMsg(null);
     setSuccessMsg(null);
     setSelectedFile(file);
-    const url = URL.createObjectURL(file);
-    setPreview(url);
+    setPreview(URL.createObjectURL(file));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,23 +50,15 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ userId, onAnalysisComplet
     if (file) processFile(file);
   }, []);
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => setIsDragging(false);
-
   const handleAnalyse = async () => {
     if (!selectedFile) return;
     setIsAnalysing(true);
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
-      const result = await imagesApi.analyze(userId, selectedFile);
+      const result = await imagesApi.analyze(selectedFile);
       setSuccessMsg(`✓ ${result.message}`);
       onAnalysisComplete(result.products);
-      // Reset after success
       setSelectedFile(null);
       setPreview(null);
     } catch (err) {
@@ -93,15 +83,14 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ userId, onAnalysisComplet
         Take a photo of your groceries and let AI estimate the expiry dates.
       </p>
 
-      {/* Drop zone */}
       {!preview && (
         <div
           id="drop-zone"
           className={`image-uploader__dropzone ${isDragging ? 'image-uploader__dropzone--active' : ''}`}
           onClick={() => fileInputRef.current?.click()}
           onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
+          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+          onDragLeave={() => setIsDragging(false)}
           role="button"
           aria-label="Upload food image"
           tabIndex={0}
@@ -123,14 +112,9 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ userId, onAnalysisComplet
         </div>
       )}
 
-      {/* Preview */}
       {preview && (
         <div className="image-uploader__preview">
-          <img
-            className="image-uploader__preview-img"
-            src={preview}
-            alt="Selected food image"
-          />
+          <img className="image-uploader__preview-img" src={preview} alt="Selected food image" />
           <div className="image-uploader__preview-actions">
             <button
               id="analyse-btn"
@@ -138,13 +122,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ userId, onAnalysisComplet
               onClick={handleAnalyse}
               disabled={isAnalysing}
             >
-              {isAnalysing ? (
-                <>
-                  <span className="image-uploader__spinner" /> Analysing…
-                </>
-              ) : (
-                '🔍 Analyse'
-              )}
+              {isAnalysing ? <><span className="image-uploader__spinner" /> Analysing…</> : '🔍 Analyse'}
             </button>
             <button
               id="reset-btn"
@@ -158,7 +136,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ userId, onAnalysisComplet
         </div>
       )}
 
-      {errorMsg && <p className="image-uploader__error" role="alert">{errorMsg}</p>}
+      {errorMsg   && <p className="image-uploader__error"   role="alert">{errorMsg}</p>}
       {successMsg && <p className="image-uploader__success" role="status">{successMsg}</p>}
     </div>
   );

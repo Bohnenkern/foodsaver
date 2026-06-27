@@ -22,12 +22,22 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:////data/foodsaver.db"
 
     # ── CORS ─────────────────────────────────────────────────────────────────
-    # Comma-separated list of allowed origins, e.g. "http://localhost:5173,https://myapp.com"
+    # Comma-separated list of allowed origins
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://localhost:80,http://localhost"
 
     @property
     def allowed_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(",")]
+
+    # ── Google OAuth ──────────────────────────────────────────────────────────
+    # OAuth 2.0 Client ID from Google Cloud Console
+    GOOGLE_CLIENT_ID: str = ""
+
+    # ── JWT (internal session tokens) ────────────────────────────────────────
+    # Generate with: openssl rand -hex 32
+    JWT_SECRET_KEY: str = "change-me-in-production-use-openssl-rand-hex-32"
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRE_MINUTES: int = 60
 
     model_config = SettingsConfigDict(
         env_file=".env",
