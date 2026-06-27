@@ -12,6 +12,7 @@
 
 .chat-modal {
   pointer-events: all;
+  position: relative; /* needed so VoiceOverlay can be absolute inside */
   width: 100%;
   max-width: 420px;
   background: var(--color-surface);
@@ -189,6 +190,26 @@
 }
 .chat-modal__send:hover:not(:disabled) { transform: scale(1.08); }
 .chat-modal__send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Mic button – opens VoiceOverlay */
+.chat-modal__mic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s, transform 0.2s;
+}
+.chat-modal__mic:hover {
+  background: var(--color-surface);
+  transform: scale(1.1);
+}
 
 .chat-modal__hint {
   text-align: center;
