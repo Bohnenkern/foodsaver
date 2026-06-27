@@ -57,14 +57,14 @@ export const authApi = {
 // ── Products API ──────────────────────────────────────────────────────────────
 
 export const productsApi = {
-  /** Fetch all products for the current user, sorted by expiry date. */
+  /** Fetch all items for the authenticated user, sorted by expiry date. */
   list: async (): Promise<Product[]> => {
-    const { data } = await apiClient.get<Product[]>('/api/products');
+    const { data } = await apiClient.get<Product[]>('/api/items');
     return data;
   },
 
   delete: async (productId: number): Promise<void> => {
-    await apiClient.delete(`/api/products/${productId}`);
+    await apiClient.delete(`/api/items/${productId}`);
   },
 };
 
