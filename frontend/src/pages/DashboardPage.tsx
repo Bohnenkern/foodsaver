@@ -9,6 +9,7 @@ import ProductList from '../components/ProductList';
 import FloatingActionMenu from '../components/FloatingActionMenu';
 import Modal from '../components/Modal';
 import CameraView from '../components/CameraView';
+import SavingsScore from '../components/SavingsScore';
 import type { Product } from '../types';
 import '../styles/DashboardPage.css';
 
@@ -69,6 +70,12 @@ const DashboardPage: React.FC = () => {
         <div className="dashboard__error" role="alert">⚠️ {error}</div>
       )}
       <section className="dashboard__list-section" style={{ maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
+      <section className="dashboard__score-section">
+        <SavingsScore products={products} />
+      </section>
+      <section className="dashboard__upload-section">
+        <ImageUploader onAnalysisComplete={handleAnalysisComplete} />
+      </section>
         <ProductList products={products} isLoading={isLoading} onDelete={handleDelete} />
       </section>
 

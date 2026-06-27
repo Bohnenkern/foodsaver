@@ -122,24 +122,6 @@
 .product-card__days--ok       { color: var(--color-ok); }
 .product-card__days--unknown  { color: var(--color-text-faint); }
 
-/* ── Confidence bar ─────────────────────────────────────────────────────────── */
-.product-card__confidence {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.product-card__confidence-bar {
-  height: 4px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-  border-radius: var(--radius-full);
-  max-width: 80px;
-  min-width: 4px;
-  transition: width 0.6s ease;
-}
-.product-card__confidence-label {
-  font-size: var(--text-xs);
-  color: var(--color-text-faint);
-}
 
 /* ── Delete button ──────────────────────────────────────────────────────────── */
 .product-card__delete-btn {

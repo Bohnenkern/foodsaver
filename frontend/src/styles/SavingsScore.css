@@ -1,0 +1,202 @@
+/* SavingsScore.css */
+
+.savings-score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ── Hero ───────────────────────────────────────────────────────────────────── */
+.savings-score__hero {
+  border-radius: var(--radius-xl);
+  padding: var(--space-8) var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  position: relative;
+  overflow: hidden;
+}
+
+.savings-score__hero--green {
+  background: linear-gradient(135deg, #052e16 0%, #14532d 60%, #166534 100%);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  box-shadow: 0 0 40px rgba(74, 222, 128, 0.12), var(--shadow-lg);
+}
+
+.savings-score__hero--red {
+  background: linear-gradient(135deg, #2d0a0a 0%, #4c1414 60%, #7f1d1d 100%);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  box-shadow: 0 0 40px rgba(248, 113, 113, 0.12), var(--shadow-lg);
+}
+
+.savings-score__hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.savings-score__hero-eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.savings-score__hero-amount {
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.savings-score__hero--green .savings-score__hero-amount {
+  color: #86efac;
+  text-shadow: 0 0 40px rgba(74, 222, 128, 0.5);
+}
+
+.savings-score__hero--red .savings-score__hero-amount {
+  color: #fca5a5;
+  text-shadow: 0 0 40px rgba(248, 113, 113, 0.5);
+}
+
+.savings-score__hero-sub {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.5;
+}
+
+/* Illustration + level badge row */
+.savings-score__illustration {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  opacity: 0.85;
+}
+
+.savings-score__illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+.savings-score__level-badge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.savings-score__level-badge-text {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.savings-score__bar-wrap {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.savings-score__bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.savings-score__hero--green .savings-score__bar-fill {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.savings-score__hero--red .savings-score__bar-fill {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+/* ── Metric cards ───────────────────────────────────────────────────────────── */
+.savings-score__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+.savings-score__card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  transition: border-color var(--transition-fast);
+}
+
+.savings-score__card--green { border-color: rgba(74, 222, 128, 0.25); }
+.savings-score__card--red   { border-color: rgba(248, 113, 113, 0.25); }
+.savings-score__card--blue  { border-color: rgba(96, 165, 250, 0.25); }
+.savings-score__card--amber { border-color: rgba(251, 191, 36, 0.25); }
+
+.savings-score__card-icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: var(--space-1);
+}
+
+.savings-score__card-value {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.savings-score__card--green .savings-score__card-value { color: var(--color-primary); }
+.savings-score__card--red   .savings-score__card-value { color: var(--color-critical); }
+.savings-score__card--blue  .savings-score__card-value { color: #60a5fa; }
+.savings-score__card--amber .savings-score__card-value { color: #fbbf24; }
+
+.savings-score__card-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.savings-score__card-sub {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ── Empty state ────────────────────────────────────────────────────────────── */
+.savings-score__empty {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  padding: var(--space-2) 0;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .savings-score__cards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .savings-score__hero {
+    padding: var(--space-5);
+  }
+
+  .savings-score__hero-amount {
+    font-size: 2.75rem;
+  }
+
+  /* Illustration würde über die Zahl schweben — auf Mobile ausblenden */
+  .savings-score__illustration {
+    display: none;
+  }
+}

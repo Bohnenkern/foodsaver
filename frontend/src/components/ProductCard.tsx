@@ -121,17 +121,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete }) => {
           <span className="product-card__meta-item" style={{ textTransform: 'capitalize' }}>📦 {product.status}</span>
         </div>
 
-        {product.confidence_score !== null && (
-          <div className="product-card__confidence">
-            <div
-              className="product-card__confidence-bar"
-              style={{ width: `${Math.round((product.confidence_score ?? 0) * 100)}%` }}
-            />
-            <span className="product-card__confidence-label">
-              {Math.round((product.confidence_score ?? 0) * 100)}% confidence
-            </span>
-          </div>
-        )}
       </div>
 
       {onDelete && (
