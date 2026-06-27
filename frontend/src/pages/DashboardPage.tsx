@@ -1,6 +1,3 @@
-/**
- * DashboardPage – the main application view.
- */
 import React, { useEffect } from 'react';
 import { useUser } from '../context/UserContext';
 import { useProducts } from '../hooks/useProducts';
@@ -10,7 +7,9 @@ import FloatingActionMenu from '../components/FloatingActionMenu';
 import Modal from '../components/Modal';
 import CameraView from '../components/CameraView';
 import ChatModal from '../components/ChatModal';
+import BarcodeScanner from '../components/BarcodeScanner';
 import SavingsScore from '../components/SavingsScore';
+import { scanBarcode } from '../api/barcodeApi';
 import type { Product } from '../types';
 import '../styles/DashboardPage.css';
 
@@ -21,6 +20,8 @@ const DashboardPage: React.FC = () => {
   const [isCameraModalOpen, setIsCameraModalOpen] = React.useState(false);
   const [cameraFile, setCameraFile] = React.useState<File | null>(null);
   const [isChatOpen, setIsChatOpen] = React.useState(false);
+  const [isBarcodeOpen, setIsBarcodeOpen] = React.useState(false);
+  const [barcodeLoading, setBarcodeLoading] = React.useState(false);
 
   useEffect(() => {
     if (user) {
@@ -30,6 +31,19 @@ const DashboardPage: React.FC = () => {
 
   const handleAnalysisComplete = (newProducts: Product[]) => {
     addProducts(newProducts);
+  };
+
+  const handleBarcodeDetected = async (code: string) => {
+    setIsBarcodeOpen(false);
+    setBarcodeLoading(true);
+    try {
+      const result = await scanBarcode(code);
+      addProducts(result.items);
+    } catch (err) {
+      console.error('Barcode scan failed:', err);
+    } finally {
+      setBarcodeLoading(false);
+    }
   };
 
   const handleDelete = (productId: number) => {
@@ -81,14 +95,10 @@ const DashboardPage: React.FC = () => {
         <ProductList products={products} isLoading={isLoading} onDelete={handleDelete} />
       </section>
 
-      <FloatingActionMenu 
-        onUploadPhoto={() => { 
-          setCameraFile(null); 
-          setIsModalOpen(true); 
-        }} 
-        onTakePhoto={() => { 
-          setIsCameraModalOpen(true); 
-        }} 
+      <FloatingActionMenu
+        onUploadPhoto={() => { setCameraFile(null); setIsModalOpen(true); }}
+        onTakePhoto={() => { setIsCameraModalOpen(true); }}
+        onScanBarcode={() => { setIsBarcodeOpen(true); }}
       />
 
       {/* Upload/Preview Modal */}
@@ -118,7 +128,30 @@ const DashboardPage: React.FC = () => {
         )}
       </Modal>
 
-      {/* Chat Button – separate fixed circle below the FAB */}
+      {/* Barcode Scanner Modal */}
+      <Modal isOpen={isBarcodeOpen} onClose={() => setIsBarcodeOpen(false)}>
+        {isBarcodeOpen && (
+          <BarcodeScanner
+            onDetect={handleBarcodeDetected}
+            onCancel={() => setIsBarcodeOpen(false)}
+          />
+        )}
+      </Modal>
+
+      {/* Barcode loading indicator */}
+      {barcodeLoading && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 9999,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: '#fff', fontSize: '1.1rem', gap: '0.75rem',
+        }}>
+          <span style={{ fontSize: '1.6rem' }}>🔍</span>
+          Produkt wird gesucht…
+        </div>
+      )}
+
+      {/* Chat Button */}
       <button
         className="chat-fab"
         onClick={() => setIsChatOpen((v) => !v)}
@@ -128,7 +161,6 @@ const DashboardPage: React.FC = () => {
         💬
       </button>
 
-      {/* Chat Modal – anchored bottom-right above the chat button */}
       {isChatOpen && (
         <ChatModal
           onClose={() => setIsChatOpen(false)}
