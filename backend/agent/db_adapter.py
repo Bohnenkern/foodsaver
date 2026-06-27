@@ -42,13 +42,13 @@ class SQLiteDatabaseAdapter:
             logger.warning("Could not parse date string: %r", value)
             return None
 
-    def _get_product(self, item_id: int) -> models.Product | None:
-        """Fetch a product by ID, scoped to the current user."""
+    def _get_item(self, item_id: int) -> models.Item | None:
+        """Fetch an item by ID, scoped to the current user."""
         return (
-            self._db.query(models.Product)
+            self._db.query(models.Item)
             .filter(
-                models.Product.id == item_id,
-                models.Product.user_id == self._user_id,
+                models.Item.id == item_id,
+                models.Item.user_id == self._user_id,
             )
             .first()
         )
@@ -58,23 +58,19 @@ class SQLiteDatabaseAdapter:
     def add_items(self, items) -> None:
         """
         Insert a list of FoodItemSchema items as Product rows for the current user.
-        confidence_score and image_path are not set by the agent pipeline.
+        Maps FoodItemSchema fields to the Item ORM columns.
         """
         for item in items:
-            product = models.Product(
+            product = models.Item(
                 user_id=self._user_id,
                 name=item.name,
                 category=item.category,
-                expected_expiration_date=self._parse_date(
-                    item.expected_expiration_date
-                ),
+                estimated_expiry_date=self._parse_date(item.expected_expiration_date),
                 amount=item.amount,
                 unit=item.unit,
                 status=item.status,
                 estimated_calories=item.estimated_calories,
                 price=item.price,
-                confidence_score=None,
-                image_path=None,
             )
             self._db.add(product)
 
@@ -88,14 +84,14 @@ class SQLiteDatabaseAdapter:
         Results are ordered by expiration date ascending (soonest first).
         """
         results = (
-            self._db.query(models.Product)
+            self._db.query(models.Item)
             .filter(
-                models.Product.user_id == self._user_id,
-                models.Product.name.ilike(f"%{query}%"),
+                models.Item.user_id == self._user_id,
+                models.Item.name.ilike(f"%{query}%"),
             )
             .order_by(
-                models.Product.expected_expiration_date.is_(None),
-                models.Product.expected_expiration_date.asc(),
+                models.Item.estimated_expiry_date.is_(None),
+                models.Item.estimated_expiry_date.asc(),
             )
             .all()
         )
@@ -108,8 +104,8 @@ class SQLiteDatabaseAdapter:
                 "status": p.status,
                 "amount": p.amount,
                 "unit": p.unit,
-                "expected_expiration_date": str(p.expected_expiration_date)
-                if p.expected_expiration_date
+                "estimated_expiry_date": str(p.estimated_expiry_date)
+                if p.estimated_expiry_date
                 else None,
             }
             for p in results
@@ -125,7 +121,7 @@ class SQLiteDatabaseAdapter:
         - 'opened' / 'wasted': sets the status field, row is retained.
         - 'consumed' / 'deleted': hard-deletes the row.
         """
-        product = self._get_product(item_id)
+        product = self._get_item(item_id)
         if product is None:
             return f"No item with id={item_id} found in your inventory."
 
@@ -135,14 +131,14 @@ class SQLiteDatabaseAdapter:
             self._db.delete(product)
             self._db.commit()
             logger.info(
-                "Deleted product id=%d ('%s') for user_id=%s",
+                "Deleted item id=%d ('%s') for user_id=%s",
                 item_id,
                 name,
                 self._user_id,
             )
             return f"'{name}' has been removed from your inventory."
 
-        product.status = action
+        product.status = action.upper()
         self._db.commit()
         logger.info(
             "Updated product id=%d ('%s') to status='%s' for user_id=%s",
@@ -155,10 +151,10 @@ class SQLiteDatabaseAdapter:
 
     def remove_item(self, item_id: int) -> str:
         """
-        Hard-delete a product by ID.
-        Used when the user explicitly asks to remove or delete an item.
+        Hard-delete an item by ID.
+        Use when the user explicitly asks to remove or delete an item.
         """
-        product = self._get_product(item_id)
+        product = self._get_item(item_id)
         if product is None:
             return f"No item with id={item_id} found in your inventory."
 
@@ -178,7 +174,7 @@ class SQLiteDatabaseAdapter:
         deleted_names: List[str] = []
 
         for iid in ingredient_ids:
-            product = self._get_product(iid)
+            product = self._get_item(iid)
             if product is None:
                 logger.warning(
                     "Ingredient id=%d not found for user_id=%s during cook — skipping.",
@@ -189,20 +185,16 @@ class SQLiteDatabaseAdapter:
             deleted_names.append(product.name)
             self._db.delete(product)
 
-        dish = models.Product(
+        dish = models.Item(
             user_id=self._user_id,
             name=new_dish.name,
             category=new_dish.category,
-            expected_expiration_date=self._parse_date(
-                new_dish.expected_expiration_date
-            ),
+            estimated_expiry_date=self._parse_date(new_dish.expected_expiration_date),
             amount=new_dish.amount,
             unit=new_dish.unit,
-            status="cooked",
+            status="COOKED",
             estimated_calories=new_dish.estimated_calories,
             price=new_dish.price,
-            confidence_score=None,
-            image_path=None,
         )
         self._db.add(dish)
         self._db.commit()

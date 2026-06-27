@@ -31,8 +31,8 @@ class FoodItemSchema(BaseModel):
     price: float = Field(
         description="Total estimated price in EUR. Use German grocery store averages if unknown."
     )
-    status: Literal["new", "opened", "cooked", "wasted"] = Field(
-        description="Current state. Use 'new' for freshly added items."
+    status: Literal["NEW", "OPENED", "COOKED", "WASTED"] = Field(
+        description="Current state. Use 'NEW' for freshly added items."
     )
 
 
