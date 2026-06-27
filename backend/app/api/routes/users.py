@@ -56,7 +56,6 @@ def get_user(user_id: str, db: Session = Depends(get_db)) -> UserRead:
     return UserRead.model_validate(user)
 
 #@router.post("/register", response_model=UserRead, status_code=201)
-def register(payload: UserRegister, db: Session = Depends(get_db)):
+#def register(payload: UserRegister, db: Session = Depends(get_db)):
     # TODO: warten auf DB → user_service.register_user(db, payload)
  #   raise HTTPException(status_code=501, detail="Not implemented yet")
-
