@@ -1,8 +1,12 @@
 import datetime
+import logging
 from typing import List, Literal, Protocol
 
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, RunContext
+from pydantic_ai.messages import ModelMessagesTypeAdapter
+
+logger = logging.getLogger(__name__)
 
 # ==========================================
 # 1. STRUCTURAL SCHEMAS
@@ -222,7 +226,7 @@ async def run_natural_language_pipeline(
     user_command: str,
     db_client: DatabaseInterface,
     conversation_history: list = None,
-) -> str:
+) -> tuple[str, list]:
     """
     Process a natural language command and execute the appropriate DB operation(s).
 
@@ -240,9 +244,19 @@ async def run_natural_language_pipeline(
     str
         Human-friendly confirmation of what the agent did.
     """
+    try:
+        message_history = ModelMessagesTypeAdapter.validate_python(
+            conversation_history or []
+        )
+    except Exception as exc:
+        logger.warning("Ignoring invalid agent conversation history: %s", exc)
+        message_history = []
+
     result = await orchestrator_agent.run(
         user_command,
         deps=db_client,
-        message_history=conversation_history or [],
+        message_history=message_history,
     )
-    return result.output, result.all_messages()
+    return result.output, ModelMessagesTypeAdapter.dump_python(
+        result.all_messages(), mode="json"
+    )
