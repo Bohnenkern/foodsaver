@@ -1,0 +1,160 @@
+/* ── Barcode Scanner Modal ───────────────────────────────────────────────── */
+.barcode-scanner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  min-height: 420px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.barcode-scanner__header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.barcode-scanner__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.barcode-scanner__close {
+  background: var(--color-surface-2, var(--color-bg-alt));
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 1rem;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.barcode-scanner__close:hover { background: var(--color-bg); }
+
+/* ── Viewport ────────────────────────────────────────────────────────────── */
+.barcode-scanner__viewport {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #000;
+}
+
+.barcode-scanner__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.barcode-scanner__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 1rem;
+  text-align: center;
+  color: var(--color-critical, #ef4444);
+  font-size: 0.9rem;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+/* ── Scan frame ──────────────────────────────────────────────────────────── */
+.barcode-scanner__frame {
+  position: absolute;
+  inset: 15%;
+  pointer-events: none;
+}
+
+.barcode-scanner__frame-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--color-primary, #a3e635);
+  border-style: solid;
+  border-width: 0;
+}
+
+.barcode-scanner__frame-corner--tl {
+  top: 0; left: 0;
+  border-top-width: 3px;
+  border-left-width: 3px;
+  border-top-left-radius: 4px;
+}
+.barcode-scanner__frame-corner--tr {
+  top: 0; right: 0;
+  border-top-width: 3px;
+  border-right-width: 3px;
+  border-top-right-radius: 4px;
+}
+.barcode-scanner__frame-corner--bl {
+  bottom: 0; left: 0;
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+  border-bottom-left-radius: 4px;
+}
+.barcode-scanner__frame-corner--br {
+  bottom: 0; right: 0;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+  border-bottom-right-radius: 4px;
+}
+
+/* ── Animated scan line ──────────────────────────────────────────────────── */
+.barcode-scanner__scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-primary, #a3e635) 30%,
+    var(--color-primary, #a3e635) 70%,
+    transparent 100%
+  );
+  box-shadow: 0 0 8px var(--color-primary, #a3e635);
+  animation: barcodeScanLine 2s ease-in-out infinite;
+}
+
+/* ── Hint text ───────────────────────────────────────────────────────────── */
+.barcode-scanner__hint {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin: 0;
+  min-height: 1.4em;
+}
+
+/* ── Cancel button ───────────────────────────────────────────────────────── */
+.barcode-scanner__cancel-btn {
+  padding: 0.55rem 2rem;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s, color 0.2s;
+}
+.barcode-scanner__cancel-btn:hover {
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+}
+
+/* ── Animation ───────────────────────────────────────────────────────────── */
+@keyframes barcodeScanLine {
+  0%   { top: 5%; }
+  50%  { top: 90%; }
+  100% { top: 5%; }
+}
