@@ -5,81 +5,89 @@ from pydantic import BaseModel, Field
 from pydantic_ai import Agent, RunContext
 
 # ==========================================
-# 1. STRUCTURAL SCHEMAS (LLM Output Target)
+# 1. STRUCTURAL SCHEMAS
 # ==========================================
 
 
 class FoodItemSchema(BaseModel):
-    """Schema for a single grocery item extracted or inferred by the LLM."""
+    """Schema for a single grocery item constructed by the LLM."""
 
     name: str = Field(
         description="Clean, capitalized generic German name of the item (e.g. 'Vollmilch', 'Ananas', 'Dose Ananas')."
     )
     category: str = Field(
-        description="Broad German category classification (e.g. 'Milchprodukte', 'Gemüse', 'Fleisch', 'Süßigkeiten')."
+        description="Broad German category (e.g. 'Milchprodukte', 'Gemüse', 'Fleisch', 'Süßigkeiten')."
     )
     amount: float = Field(description="Numerical quantity of the item.")
     unit: Literal["ml", "g", "pcs"] = Field(
-        description="Measurement unit. Use 'pcs' for loose single items like vegetables."
+        description="Measurement unit. Use 'pcs' for loose single items, 'g' for solids, 'ml' for liquids."
     )
     expected_expiration_date: str = Field(
-        description="Expiration date in format YYYY-MM-DD. Calculate relative to current date if needed."
+        description="Expiration date in YYYY-MM-DD format. Estimate relative to today if not explicitly stated."
     )
     estimated_calories: int = Field(
-        description="Rough calorie count estimation for the total specified amount."
+        description="Rough calorie count for the total specified amount."
     )
     price: float = Field(
-        description="Total estimated German price for this quantity. Fallback to generic grocery averages if unknown."
+        description="Total estimated price in EUR. Use German grocery store averages if unknown."
     )
-
-
-class ExtractedInventoryList(BaseModel):
-    """Wrapper model for extracting multiple items simultaneously from receipts or images."""
-
-    items: List[FoodItemSchema]
+    status: Literal["new", "opened", "cooked", "wasted"] = Field(
+        description="Current state. Use 'new' for freshly added items."
+    )
 
 
 # ==========================================
-# 2. MODULAR DATABASE INTERFACE (Dependencies)
+# 2. DATABASE INTERFACE PROTOCOL
 # ==========================================
 
 
 class DatabaseInterface(Protocol):
     """
-    Protocol defining required database operations.
-    Allows hot-swapping between SQLite and AWS-hosted databases.
+    Protocol defining the required database operations.
+    Decouples the agent from any specific storage backend.
     """
 
-    def add_items(self, items: List[FoodItemSchema]) -> None: ...
+    def add_items(self, items: List[FoodItemSchema]) -> None:
+        """Insert new food items into the inventory."""
+        ...
+
+    def search_items(self, query: str) -> List[dict]:
+        """
+        Case-insensitive partial name search.
+        Returns matching items with their id, name, status, expiration date, amount, unit.
+        The agent must call this before modifying or removing any existing item.
+        """
+        ...
 
     def update_item_status(
-        self, item_name: str, action: Literal["opened", "wasted", "consumed", "deleted"]
+        self, item_id: int, action: Literal["opened", "wasted", "consumed", "deleted"]
     ) -> str:
         """
-        Updates status or removes an item.
-        'wasted' retains the item in the DB for stats.
-        'consumed' / 'deleted' completely drops the item from the DB.
+        Update or remove an item by id.
+        'opened' / 'wasted': sets status, retains row.
+        'consumed' / 'deleted': hard-deletes the row.
         """
+        ...
+
+    def remove_item(self, item_id: int) -> str:
+        """Hard-delete a specific item by id."""
         ...
 
     def process_cooked_meal(
-        self, new_dish: FoodItemSchema, ingredients_to_delete: List[str]
+        self, new_dish: FoodItemSchema, ingredient_ids: List[int]
     ) -> str:
-        """
-        Drops the consumed ingredients from the DB and inserts the newly created dish item.
-        """
+        """Delete consumed ingredient rows by id and insert the new dish."""
         ...
 
 
 # ==========================================
-# 3. AGENT INITIALIZATION & SYSTEM PROMPTS
+# 3. AGENT INITIALIZATION & SYSTEM PROMPT
 # ==========================================
 
-# Use a vision-capable fast model for receipts/images and text commands
 orchestrator_agent = Agent(
     "openai:gpt-4o",
     deps_type=DatabaseInterface,
-    result_type=ExtractedInventoryList,
+    result_type=str,
 )
 
 
@@ -87,56 +95,99 @@ orchestrator_agent = Agent(
 def inject_system_rules(ctx: RunContext[DatabaseInterface]) -> str:
     current_date = datetime.date.today().strftime("%Y-%m-%d")
     return f"""
-    You are the core intelligence unit of the 'Food Saver' kitchen management ecosystem.
+    You are the core intelligence unit of the 'Food Saver' kitchen management app.
 
-    CRITICAL LIVE CONTEXT:
-    - Current Date: {current_date} (Use this for all relative expiration calculations).
+    CURRENT DATE: {current_date}
+    Use this for all expiration date estimations.
 
-    EXTRACTION RULES:
-    1. Parse user inputs (images, receipts, unstructured text) into the structured schema list.
-    2. Fallback Policy: Never leave fields empty. If price, expiration date, or calories are missing on a receipt or textual input, compute a realistic, standard German grocery store estimation.
-    3. Unit Alignment: Convert loose products to 'pcs'. Packages or clear weights must be assigned to 'g' or 'ml'.
+    ITEM IDENTIFICATION RULE:
+    - Every item in the database has a unique integer 'id'.
+    - Before modifying or removing an existing item, ALWAYS call `search_inventory` first.
+    - Never guess or invent an id. Strictly use the id returned by `search_inventory`.
+    - If multiple matches are returned, prefer the one with status 'opened' or the one with the soonest expiration date if none have status 'opened'.
 
-    COMMAND ROUTING & STATUS LOGIC:
-    - 'opened': User opened an item.
-    - 'wasted': User threw away bad food (status must be set to 'wasted' for statistics).
-    - 'consumed' / 'deleted': User ate or used up an item completely (item vanishes from database).
-    - 'cooked': When a dish is cooked, use the `handle_cooked_dish` tool. You MUST evaluate a fresh expected expiration date and calorie count for the resulting dish.
+    ESTIMATION FALLBACK (for new items):
+    - Never leave fields empty. Estimate price, expiration date, and calories from German grocery averages.
+    - Unit rules: 'pcs' for loose items, 'g' for solids by weight, 'ml' for liquids.
+
+    TOOL ROUTING:
+    - User mentions buying / adding items   → `add_items`
+    - User opens, wastes, or eats an item   → `search_inventory`, then `inventory_modifier`
+    - User removes / deletes an item        → `search_inventory`, then `remove_item`
+    - User cooked a meal                    → `search_inventory` for each ingredient, then `handle_cooked_dish`
+
+    RESPONSE:
+    - Reply in German.
+    - Return a short, friendly confirmation of exactly what was done. Do not hallucinate or invent any details.
     """
 
 
 # ==========================================
-# 4. FUNCTION TOOLS (Database Actions)
+# 4. TOOLS
 # ==========================================
+
+
+@orchestrator_agent.tool
+def search_inventory(ctx: RunContext[DatabaseInterface], query: str) -> List[dict]:
+    """
+    Search the user's inventory by name (case-insensitive, partial match).
+    Returns matching items with id, name, category, status, amount, unit, and expiration date.
+    Always call this before modifying or removing an existing item.
+    """
+    return ctx.deps.search_items(query)
+
+
+@orchestrator_agent.tool
+def add_items(ctx: RunContext[DatabaseInterface], items: List[FoodItemSchema]) -> str:
+    """
+    Add one or more new food items to the inventory.
+    Build a complete FoodItemSchema for each item, estimating any missing fields.
+    """
+    ctx.deps.add_items(items)
+    names = ", ".join(i.name for i in items)
+    return f"Added to inventory: {names}."
 
 
 @orchestrator_agent.tool
 def inventory_modifier(
     ctx: RunContext[DatabaseInterface],
-    item_name: str,
+    item_id: int,
     action: Literal["opened", "wasted", "consumed", "deleted"],
 ) -> str:
     """
-    Modifies the status of a specific item inside the user's inventory.
-    Use 'wasted' if food went bad (to retain for stats).
-    Use 'consumed' or 'deleted' if the food was eaten or used up (vanishes from DB).
-    Assume the oldest or already 'opened' instance of the item is the target.
+    Change the status of an inventory item by its id.
+    - 'opened':   item has been opened/started (kept in inventory).
+    - 'wasted':   item went bad and was thrown away (retained for waste statistics).
+    - 'consumed': item was fully eaten or used up (permanently deleted).
+    - 'deleted':  item is removed without a specific reason (permanently deleted).
+    Always call search_inventory first to get the correct item id.
     """
-    result_message = ctx.deps.update_item_status(item_name=item_name, action=action)
-    return result_message
+    return ctx.deps.update_item_status(item_id=item_id, action=action)
+
+
+@orchestrator_agent.tool
+def remove_item(ctx: RunContext[DatabaseInterface], item_id: int) -> str:
+    """
+    Permanently delete an item from the inventory by its id.
+    Use when the user explicitly asks to remove or delete a specific item.
+    Always call search_inventory first to get the correct item id.
+    """
+    return ctx.deps.remove_item(item_id=item_id)
 
 
 @orchestrator_agent.tool
 def handle_cooked_dish(
     ctx: RunContext[DatabaseInterface],
     dish_name: str,
-    ingredients_used: List[str],
+    ingredient_ids: List[int],
     new_expiration_date: str,
     total_calories: int,
 ) -> str:
     """
-    Aggregates ingredients together to log a newly cooked home meal.
-    The agent computes the new expected expiration date (YYYY-MM-DD) and calories for the resulting dish.
+    Log a cooked meal: removes the used ingredients and inserts the resulting dish.
+    - ingredient_ids:      ids of consumed inventory items (obtain via search_inventory).
+    - new_expiration_date: estimated shelf life of the cooked dish in YYYY-MM-DD format.
+    - total_calories:      estimated total calories of the resulting dish.
     """
     new_dish = FoodItemSchema(
         name=dish_name,
@@ -145,48 +196,44 @@ def handle_cooked_dish(
         unit="pcs",
         expected_expiration_date=new_expiration_date,
         estimated_calories=total_calories,
-        price=0.0,  # Prevent double-counting costs; price was already factored in the raw ingredients
+        price=0.0,  # Cost already counted in the raw ingredients
+        status="cooked",
     )
-    result_message = ctx.deps.process_cooked_meal(
-        new_dish=new_dish, ingredients_to_delete=ingredients_used
+    return ctx.deps.process_cooked_meal(
+        new_dish=new_dish, ingredient_ids=ingredient_ids
     )
-    return result_message
 
 
 # ==========================================
-# 5. ENTRYPOINT RUNNERS (Called by Backend)
+# 5. ENTRYPOINT (Called by FastAPI route)
 # ==========================================
 
 
-def run_image_or_receipt_ingestion(
-    image_bytes: bytes, mime_type: str, db_client: DatabaseInterface
-) -> List[FoodItemSchema]:
-    """
-    Call this backend endpoint whenever a user uploads a receipt picture or a product snapshot.
-    """
-    result = orchestrator_agent.run_sync(
-        "Extract all grocery items found within this visual layout.",
-        deps=db_client,
-        message_history=[],
-    )
-
-    db_client.add_items(result.output.items)
-    return result.output.items
-
-
-def run_natural_language_pipeline(
-    user_command: str, db_client: DatabaseInterface, conversation_history: list = None
+async def run_natural_language_pipeline(
+    user_command: str,
+    db_client: DatabaseInterface,
+    conversation_history: list = None,
 ) -> str:
     """
-    Call this backend endpoint to parse open conversation or text adjustments.
+    Process a natural language command and execute the appropriate DB operation(s).
+
+    Parameters
+    ----------
+    user_command : str
+        The user's natural language input.
+    db_client : DatabaseInterface
+        Database adapter scoped to the current user (e.g. SQLiteDatabaseAdapter).
+    conversation_history : list, optional
+        Prior message history for multi-turn conversations.
+
+    Returns
+    -------
+    str
+        Human-friendly confirmation of what the agent did.
     """
-    result = orchestrator_agent.run_sync(
-        user_command, deps=db_client, message_history=conversation_history or []
+    result = await orchestrator_agent.run(
+        user_command,
+        deps=db_client,
+        message_history=conversation_history or [],
     )
-
-    if isinstance(result.output, ExtractedInventoryList) and result.output.items:
-        db_client.add_items(result.output.items)
-        item_names = ", ".join([i.name for i in result.output.items])
-        return f"Successfully processed and added items: {item_names}"
-
-    return "Command executed successfully."
+    return result.output
