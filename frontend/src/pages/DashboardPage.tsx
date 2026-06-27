@@ -1,6 +1,5 @@
 /**
  * DashboardPage – the main application view.
- * Shows the image uploader (when a user is logged in) and the product list.
  */
 import React, { useEffect } from 'react';
 import { useUser } from '../context/UserContext';
@@ -11,40 +10,37 @@ import type { Product } from '../types';
 import '../styles/DashboardPage.css';
 
 const DashboardPage: React.FC = () => {
-  const { userId } = useUser();
+  const { user } = useUser();
   const { products, isLoading, error, fetchProducts, addProducts, removeProduct } = useProducts();
 
-  // Load products whenever the active user changes
   useEffect(() => {
-    if (userId) {
-      fetchProducts(userId);
+    if (user) {
+      fetchProducts();
     }
-  }, [userId, fetchProducts]);
+  }, [user, fetchProducts]);
 
   const handleAnalysisComplete = (newProducts: Product[]) => {
     addProducts(newProducts);
   };
 
   const handleDelete = (productId: number) => {
-    if (userId) {
-      removeProduct(productId, userId);
-    }
+    removeProduct(productId);
   };
 
   // ── Not logged in ──────────────────────────────────────────────────────────
-  if (!userId) {
+  if (!user) {
     return (
       <div className="dashboard dashboard--guest">
         <div className="dashboard__guest-card">
           <div className="dashboard__guest-icon">🥦</div>
           <h1 className="dashboard__guest-title">Welcome to FoodSaver</h1>
           <p className="dashboard__guest-subtitle">
-            Sign in with any User ID (top right) to track your groceries and reduce food waste.
+            Sign in with your Google account to start tracking your groceries and reduce food waste.
           </p>
           <div className="dashboard__guest-steps">
             <div className="dashboard__step">
               <span className="dashboard__step-num">1</span>
-              <span>Enter a User ID in the header</span>
+              <span>Click "Sign in with Google" in the top right</span>
             </div>
             <div className="dashboard__step">
               <span className="dashboard__step-num">2</span>
@@ -64,21 +60,13 @@ const DashboardPage: React.FC = () => {
   return (
     <div className="dashboard">
       {error && (
-        <div className="dashboard__error" role="alert">
-          ⚠️ {error}
-        </div>
+        <div className="dashboard__error" role="alert">⚠️ {error}</div>
       )}
-
       <section className="dashboard__upload-section">
-        <ImageUploader userId={userId} onAnalysisComplete={handleAnalysisComplete} />
+        <ImageUploader onAnalysisComplete={handleAnalysisComplete} />
       </section>
-
       <section className="dashboard__list-section">
-        <ProductList
-          products={products}
-          isLoading={isLoading}
-          onDelete={handleDelete}
-        />
+        <ProductList products={products} isLoading={isLoading} onDelete={handleDelete} />
       </section>
     </div>
   );

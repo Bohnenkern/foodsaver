@@ -1,26 +1,32 @@
 /**
- * UserSelector – simulates user login by letting the user type any string as their ID.
- * Displayed in the header. Persists via UserContext → localStorage.
+ * UserSelector – Google SSO login button in the header.
+ *
+ * States:
+ * - Not logged in: shows "Sign in with Google" button (via @react-oauth/google)
+ * - Loading:       spinner while exchanging credential with backend
+ * - Logged in:     avatar + display name + dropdown with logout
  */
 import React, { useState } from 'react';
+import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 import { useUser } from '../context/UserContext';
 import '../styles/UserSelector.css';
 
 const UserSelector: React.FC = () => {
-  const { userId, user, isLoading, error, login, logout } = useUser();
-  const [inputValue, setInputValue] = useState('');
+  const { user, isLoading, error, loginWithGoogle, logout } = useUser();
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (inputValue.trim()) {
-      await login(inputValue.trim());
-      setInputValue('');
-      setIsOpen(false);
+  const handleGoogleSuccess = (response: CredentialResponse) => {
+    if (response.credential) {
+      void loginWithGoogle(response.credential);
     }
   };
 
-  if (userId) {
+  const handleGoogleError = () => {
+    console.error('Google Sign-In failed');
+  };
+
+  // ── Logged in ──────────────────────────────────────────────────────────────
+  if (user) {
     return (
       <div className="user-selector user-selector--active">
         <button
@@ -28,10 +34,20 @@ const UserSelector: React.FC = () => {
           className="user-selector__avatar"
           onClick={() => setIsOpen((o) => !o)}
           aria-label="User menu"
+          aria-expanded={isOpen}
         >
-          <span className="user-selector__avatar-icon">👤</span>
+          {user.avatar_url ? (
+            <img
+              className="user-selector__avatar-img"
+              src={user.avatar_url}
+              alt={user.display_name ?? user.email}
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <span className="user-selector__avatar-placeholder">👤</span>
+          )}
           <span className="user-selector__avatar-name">
-            {user?.display_name ?? userId}
+            {user.display_name ?? user.email}
           </span>
           <span className={`user-selector__chevron ${isOpen ? 'user-selector__chevron--up' : ''}`}>
             ▾
@@ -42,14 +58,15 @@ const UserSelector: React.FC = () => {
           <div className="user-selector__dropdown" role="menu">
             <div className="user-selector__dropdown-info">
               <span className="user-selector__dropdown-label">Signed in as</span>
-              <span className="user-selector__dropdown-userid">{userId}</span>
+              <span className="user-selector__dropdown-email">{user.email}</span>
             </div>
             <button
               id="logout-btn"
               className="user-selector__logout-btn"
+              role="menuitem"
               onClick={() => { logout(); setIsOpen(false); }}
             >
-              Switch User
+              Sign Out
             </button>
           </div>
         )}
@@ -57,47 +74,31 @@ const UserSelector: React.FC = () => {
     );
   }
 
+  // ── Loading ────────────────────────────────────────────────────────────────
+  if (isLoading) {
+    return (
+      <div className="user-selector user-selector--loading">
+        <div className="user-selector__spinner" />
+        <span>Signing in…</span>
+      </div>
+    );
+  }
+
+  // ── Not logged in ──────────────────────────────────────────────────────────
   return (
     <div className="user-selector">
-      {isOpen ? (
-        <form className="user-selector__form" onSubmit={handleSubmit}>
-          <div className="user-selector__input-row">
-            <input
-              id="user-id-input"
-              className={`user-selector__input ${error ? 'user-selector__input--error' : ''}`}
-              type="text"
-              placeholder="Enter your User ID…"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              autoFocus
-              disabled={isLoading}
-            />
-            <button
-              id="user-login-btn"
-              className="user-selector__submit-btn"
-              type="submit"
-              disabled={isLoading || !inputValue.trim()}
-            >
-              {isLoading ? '…' : 'Go'}
-            </button>
-            <button
-              className="user-selector__cancel-btn"
-              type="button"
-              onClick={() => setIsOpen(false)}
-            >
-              ✕
-            </button>
-          </div>
-          {error && <p className="user-selector__error">{error}</p>}
-        </form>
-      ) : (
-        <button
-          id="open-login-btn"
-          className="user-selector__trigger-btn"
-          onClick={() => setIsOpen(true)}
-        >
-          <span>👤</span> Sign In
-        </button>
+      <div className="user-selector__google-wrapper">
+        <GoogleLogin
+          onSuccess={handleGoogleSuccess}
+          onError={handleGoogleError}
+          theme="filled_black"
+          shape="pill"
+          size="medium"
+          text="signin_with"
+        />
+      </div>
+      {error && (
+        <p className="user-selector__error" role="alert">{error}</p>
       )}
     </div>
   );

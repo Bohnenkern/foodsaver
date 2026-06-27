@@ -1,63 +1,69 @@
 /**
- * UserContext – provides the active user_id throughout the application.
+ * UserContext – provides authentication state throughout the application.
  *
- * The user_id is persisted to localStorage so it survives page refreshes.
- * This simulates a user session until real authentication is added.
+ * Persists the JWT access token and user profile in localStorage so the
+ * session survives page refreshes. Automatically clears on logout.
  */
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { usersApi } from '../api/client';
+import { authApi } from '../api/client';
 import type { User } from '../types';
 
-const STORAGE_KEY = 'foodsaver_user_id';
+const TOKEN_KEY = 'foodsaver_access_token';
+const USER_KEY  = 'foodsaver_user';
 
 interface UserContextValue {
   user: User | null;
   userId: string | null;
   isLoading: boolean;
   error: string | null;
-  login: (userId: string) => Promise<void>;
+  /** Call this with the Google credential string from @react-oauth/google */
+  loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => void;
 }
 
 const UserContext = createContext<UserContextValue | null>(null);
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError]         = useState<string | null>(null);
 
-  // Restore from localStorage on first render
-  const [userId, setUserId] = useState<string | null>(() => {
-    return localStorage.getItem(STORAGE_KEY);
+  // Restore session from localStorage on first render
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const raw = localStorage.getItem(USER_KEY);
+      return raw ? (JSON.parse(raw) as User) : null;
+    } catch {
+      return null;
+    }
   });
 
-  const login = useCallback(async (id: string) => {
-    if (!id.trim()) {
-      setError('User ID cannot be empty.');
-      return;
-    }
+  const userId = user?.user_id ?? null;
+
+  const loginWithGoogle = useCallback(async (credential: string) => {
     setIsLoading(true);
     setError(null);
     try {
-      const loggedInUser = await usersApi.login(id.trim());
-      setUser(loggedInUser);
-      setUserId(loggedInUser.user_id);
-      localStorage.setItem(STORAGE_KEY, loggedInUser.user_id);
+      const session = await authApi.googleLogin(credential);
+      // Persist token so the Axios interceptor picks it up automatically
+      localStorage.setItem(TOKEN_KEY, session.access_token);
+      localStorage.setItem(USER_KEY,  JSON.stringify(session.user));
+      setUser(session.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      setError(err instanceof Error ? err.message : 'Google login failed');
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
     setUser(null);
-    setUserId(null);
-    localStorage.removeItem(STORAGE_KEY);
+    setError(null);
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, userId, isLoading, error, login, logout }}>
+    <UserContext.Provider value={{ user, userId, isLoading, error, loginWithGoogle, logout }}>
       {children}
     </UserContext.Provider>
   );
