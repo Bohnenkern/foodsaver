@@ -59,7 +59,12 @@ class Product(Base):
     # ── Product details (filled by LLM) ─────────────────────────────────────
     name = Column(String(256), nullable=False)
     category = Column(String(128), nullable=True)
-    estimated_expiry_date = Column(Date, nullable=True)
+    expected_expiration_date = Column(Date, nullable=True)
+    amount = Column(Float, nullable=False)
+    unit = Column(String(32), nullable=False)
+    status = Column(String(32), nullable=False, default="new")
+    estimated_calories = Column(Integer, nullable=False)
+    price = Column(Float, nullable=True)
     confidence_score = Column(Float, nullable=True)  # 0.0 – 1.0
 
     # ── Source image ─────────────────────────────────────────────────────────
@@ -72,4 +77,4 @@ class Product(Base):
     owner = relationship("User", back_populates="products")
 
     def __repr__(self) -> str:
-        return f"<Product name={self.name!r} expiry={self.estimated_expiry_date}>"
+        return f"<Product name={self.name!r} expiry={self.expected_expiration_date}>"

@@ -22,7 +22,12 @@ export interface Product {
   user_id: string;
   name: string;
   category: string | null;
-  estimated_expiry_date: string | null; // ISO date string "YYYY-MM-DD"
+  expected_expiration_date: string | null; // ISO date string "YYYY-MM-DD"
+  amount: number;
+  unit: 'ml' | 'g' | 'pcs';
+  status: 'new' | 'opened' | 'cooked' | 'wasted';
+  estimated_calories: number;
+  price: number | null;
   confidence_score: number | null;
   image_path: string | null;
   created_at: string;

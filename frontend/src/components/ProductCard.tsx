@@ -82,9 +82,9 @@ function getCategoryIcon(category: string | null): string {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete }) => {
-  const status = getExpiryStatus(product.estimated_expiry_date);
-  const daysLabel = getDaysRemaining(product.estimated_expiry_date);
-  const expiryLabel = formatExpiryDate(product.estimated_expiry_date);
+  const status = getExpiryStatus(product.expected_expiration_date);
+  const daysLabel = getDaysRemaining(product.expected_expiration_date);
+  const expiryLabel = formatExpiryDate(product.expected_expiration_date);
   const categoryIcon = getCategoryIcon(product.category);
 
   return (
@@ -110,6 +110,15 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete }) => {
               {daysLabel}
             </span>
           )}
+        </div>
+
+        <div className="product-card__meta" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
+          <span className="product-card__meta-item">⚖️ {product.amount} {product.unit}</span>
+          {product.price !== null && (
+            <span className="product-card__meta-item">💶 {product.price.toFixed(2)} €</span>
+          )}
+          <span className="product-card__meta-item">🔥 {product.estimated_calories} kcal</span>
+          <span className="product-card__meta-item" style={{ textTransform: 'capitalize' }}>📦 {product.status}</span>
         </div>
 
         {product.confidence_score !== null && (

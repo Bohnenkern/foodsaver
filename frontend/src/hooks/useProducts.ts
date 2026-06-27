@@ -38,9 +38,9 @@ export const useProducts = (): UseProductsReturn => {
     setProducts((prev) => {
       const merged = [...newProducts, ...prev];
       return merged.sort((a, b) => {
-        if (!a.estimated_expiry_date) return 1;
-        if (!b.estimated_expiry_date) return -1;
-        return a.estimated_expiry_date.localeCompare(b.estimated_expiry_date);
+        if (!a.expected_expiration_date) return 1;
+        if (!b.expected_expiration_date) return -1;
+        return a.expected_expiration_date.localeCompare(b.expected_expiration_date);
       });
     });
   }, []);
