@@ -1,41 +1,19 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import '../styles/FloatingActionMenu.css';
 
 interface FloatingActionMenuProps {
   onUploadPhoto: () => void;
-  onTakePhoto: (file: File) => void;
+  onTakePhoto: () => void;
 }
 
 const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({ onUploadPhoto, onTakePhoto }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
-
   const handleToggle = () => {
     setIsOpen(!isOpen);
   };
 
-  const handleCameraChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onTakePhoto(file);
-      setIsOpen(false);
-    }
-    // Reset input so the same file can be selected again if needed
-    if (cameraInputRef.current) {
-      cameraInputRef.current.value = '';
-    }
-  };
-
   return (
     <div className={`fab-container ${isOpen ? 'fab-container--open' : ''}`}>
-      <input
-        type="file"
-        accept="image/*"
-        capture="environment"
-        ref={cameraInputRef}
-        onChange={handleCameraChange}
-        style={{ display: 'none' }}
-      />
       
       <div className="fab-menu">
         <button
@@ -52,7 +30,10 @@ const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({ onUploadPhoto, 
         
         <button
           className="fab-item"
-          onClick={() => cameraInputRef.current?.click()}
+          onClick={() => {
+            onTakePhoto();
+            setIsOpen(false);
+          }}
           title="Take a Photo"
         >
           <span className="fab-item__label">Take a photo</span>

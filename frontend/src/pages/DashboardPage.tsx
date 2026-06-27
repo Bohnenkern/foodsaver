@@ -8,6 +8,7 @@ import ImageUploader from '../components/ImageUploader';
 import ProductList from '../components/ProductList';
 import FloatingActionMenu from '../components/FloatingActionMenu';
 import Modal from '../components/Modal';
+import CameraView from '../components/CameraView';
 import type { Product } from '../types';
 import '../styles/DashboardPage.css';
 
@@ -15,6 +16,7 @@ const DashboardPage: React.FC = () => {
   const { user } = useUser();
   const { products, isLoading, error, fetchProducts, addProducts, removeProduct } = useProducts();
   const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [isCameraModalOpen, setIsCameraModalOpen] = React.useState(false);
   const [cameraFile, setCameraFile] = React.useState<File | null>(null);
 
   useEffect(() => {
@@ -75,12 +77,12 @@ const DashboardPage: React.FC = () => {
           setCameraFile(null); 
           setIsModalOpen(true); 
         }} 
-        onTakePhoto={(f) => { 
-          setCameraFile(f); 
-          setIsModalOpen(true); 
+        onTakePhoto={() => { 
+          setIsCameraModalOpen(true); 
         }} 
       />
 
+      {/* Upload/Preview Modal */}
       <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setCameraFile(null); }}>
         <ImageUploader 
           initialFile={cameraFile}
@@ -91,6 +93,20 @@ const DashboardPage: React.FC = () => {
             setCameraFile(null); 
           }} 
         />
+      </Modal>
+
+      {/* Camera Modal */}
+      <Modal isOpen={isCameraModalOpen} onClose={() => setIsCameraModalOpen(false)}>
+        {isCameraModalOpen && (
+          <CameraView 
+            onCancel={() => setIsCameraModalOpen(false)}
+            onCapture={(file) => {
+              setCameraFile(file);
+              setIsCameraModalOpen(false);
+              setIsModalOpen(true);
+            }}
+          />
+        )}
       </Modal>
     </div>
   );
