@@ -168,6 +168,11 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
           </p>
         </div>
         <LevelIllustration levelIndex={stats.level.index} />
+        {savingsSummary && (
+          <span className="savings-score__streak-chip">
+            🔥 {savingsSummary.streak_days}
+          </span>
+        )}
         <div className="savings-score__level-badge">
           <span className="savings-score__level-badge-text">{score} / 100 Punkte</span>
           <div className="savings-score__bar-wrap">
@@ -179,27 +184,16 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
       {/* ── Three metric cards ──────────────────────────────────────────────── */}
       <div className="savings-score__cards">
         <div className="savings-score__card savings-score__card--amber">
-          <MetricIllustration type="meals" positive />
+          <span className="savings-score__card-emoji">🌿</span>
           <div className="savings-score__card-content">
             <span className="savings-score__card-value">{savingsSummary?.items_rescued ?? '–'}</span>
-            <span className="savings-score__card-label">Lebensmittel gerettet</span>
-            <span className="savings-score__card-sub">kurz vor Ablauf verbraucht</span>
-          </div>
-        </div>
-
-        <div className="savings-score__card savings-score__card--blue">
-          <MetricIllustration type="co2" positive />
-          <div className="savings-score__card-content">
-            <span className="savings-score__card-value">
-              {savingsSummary ? `${savingsSummary.streak_weeks}w` : '–'}
-            </span>
-            <span className="savings-score__card-label">Streak ohne Waste</span>
-            <span className="savings-score__card-sub">Wochen</span>
+            <span className="savings-score__card-label">Gerettet</span>
+            <span className="savings-score__card-sub">vor Ablauf verbraucht</span>
           </div>
         </div>
 
         <div className={`savings-score__card savings-score__card--${(savingsSummary?.items_wasted ?? 0) > 0 ? 'red' : 'green'}`}>
-          <MetricIllustration type="savings" positive={(savingsSummary?.items_wasted ?? 0) === 0} />
+          <span className="savings-score__card-emoji">🗑️</span>
           <div className="savings-score__card-content">
             <span className="savings-score__card-value">
               {savingsSummary ? savingsSummary.items_wasted : '–'}
@@ -208,7 +202,7 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
             <span className="savings-score__card-sub">
               {savingsSummary && savingsSummary.total_wasted_eur > 0
                 ? `€${fmt(savingsSummary.total_wasted_eur)} Verlust`
-                : 'Artikel insgesamt'}
+                : 'kein Verlust'}
             </span>
           </div>
         </div>
@@ -220,41 +214,6 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
         </p>
       )}
     </div>
-  );
-};
-
-// Small inline SVG icons for metric cards
-const MetricIllustration: React.FC<{ type: 'savings' | 'co2' | 'meals'; positive: boolean }> = ({ type, positive }) => {
-  if (type === 'savings') {
-    return (
-      <svg className="savings-score__card-icon" viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" fill={positive ? 'rgba(74,222,128,0.15)' : 'rgba(248,113,113,0.15)'}/>
-        <text x="20" y="26" textAnchor="middle" fontSize="18" fill={positive ? '#4ade80' : '#f87171'}>€</text>
-        {positive
-          ? <path d="M13 22 L20 14 L27 22" stroke="#4ade80" strokeWidth="2" strokeLinecap="round" fill="none"/>
-          : <path d="M13 16 L20 24 L27 16" stroke="#f87171" strokeWidth="2" strokeLinecap="round" fill="none"/>
-        }
-      </svg>
-    );
-  }
-  if (type === 'co2') {
-    return (
-      <svg className="savings-score__card-icon" viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" fill="rgba(96,165,250,0.15)"/>
-        <ellipse cx="20" cy="23" rx="8" ry="6" fill="#60a5fa" opacity="0.7"/>
-        <ellipse cx="15" cy="20" rx="6" ry="5" fill="#93c5fd" opacity="0.8"/>
-        <ellipse cx="25" cy="19" rx="7" ry="5.5" fill="#93c5fd" opacity="0.8"/>
-        <path d="M16 14 Q20 8 24 14" stroke="#60a5fa" strokeWidth="1.5" fill="none" opacity="0.6"/>
-      </svg>
-    );
-  }
-  return (
-    <svg className="savings-score__card-icon" viewBox="0 0 40 40" fill="none">
-      <circle cx="20" cy="20" r="18" fill="rgba(251,191,36,0.15)"/>
-      <rect x="12" y="22" width="16" height="10" rx="2" fill="#fbbf24" opacity="0.8"/>
-      <path d="M15 22 Q15 14 20 12 Q25 14 25 22" fill="#fcd34d" opacity="0.9"/>
-      <rect x="17" y="26" width="6" height="6" rx="1" fill="#92400e" opacity="0.6"/>
-    </svg>
   );
 };
 

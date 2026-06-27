@@ -67,6 +67,20 @@
   line-height: 1.5;
 }
 
+.savings-score__streak-chip {
+  position: absolute;
+  bottom: 3.5rem;
+  right: var(--space-6);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #fb923c;
+  background: rgba(251, 146, 60, 0.18);
+  border: 1px solid rgba(251, 146, 60, 0.35);
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  letter-spacing: 0.02em;
+}
+
 /* Illustration + level badge row */
 .savings-score__illustration {
   flex-shrink: 0;
@@ -123,7 +137,7 @@
 /* ── Metric cards ───────────────────────────────────────────────────────────── */
 .savings-score__cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--space-3);
 }
 
@@ -137,6 +151,15 @@
   align-items: flex-start;
   gap: var(--space-1);
   transition: border-color var(--transition-fast);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.savings-score__card-label,
+.savings-score__card-sub {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  width: 100%;
 }
 
 .savings-score__card--green { border-color: rgba(74, 222, 128, 0.25); }
@@ -147,6 +170,12 @@
 .savings-score__card-icon {
   width: 36px;
   height: 36px;
+  margin-bottom: var(--space-1);
+}
+
+.savings-score__card-emoji {
+  font-size: 1.6rem;
+  line-height: 1;
   margin-bottom: var(--space-1);
 }
 
@@ -162,10 +191,17 @@
 .savings-score__card--blue  .savings-score__card-value { color: #60a5fa; }
 .savings-score__card--amber .savings-score__card-value { color: #fbbf24; }
 
+.savings-score__card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .savings-score__card-label {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text);
+  margin-top: var(--space-1);
 }
 
 .savings-score__card-sub {
@@ -196,27 +232,7 @@
   }
 
   .savings-score__cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: var(--space-2);
-  }
-
-  .savings-score__card {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .savings-score__card-icon {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    margin-bottom: 0;
-  }
-
-  .savings-score__card-content {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
   }
 }

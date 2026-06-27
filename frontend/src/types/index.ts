@@ -49,7 +49,7 @@ export interface SavingsSummary {
   total_wasted_eur: number;
   items_rescued: number;
   items_wasted: number;
-  streak_weeks: number;
+  streak_days: number;
 }
 
 export interface ItemCreateManual {
