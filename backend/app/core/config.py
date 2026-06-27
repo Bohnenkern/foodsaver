@@ -18,6 +18,15 @@ class Settings(BaseSettings):
     OPENAI_DEFAULT_MODEL: str = "gpt-4o"
     OPENAI_VISION_MODEL: str = "gpt-4o"
 
+    # ── Deepgram (Speech-to-Text) ─────────────────────────────────────────────
+    DEEPGRAM_API_KEY: str = ""
+    DEEPGRAM_STT_MODEL: str = "nova-2"
+
+    # ── Cartesia (Text-to-Speech) ─────────────────────────────────────────────
+    CARTESIA_API_KEY: str = ""
+    CARTESIA_VOICE_ID: str = "a0e99841-438c-4a64-b679-ae501e7d6091"  # set in .env
+    CARTESIA_TTS_MODEL: str = "sonic-2"
+
     # ── Database ─────────────────────────────────────────────────────────────
     DATABASE_URL: str = "sqlite:////data/foodsaver.db"
 
