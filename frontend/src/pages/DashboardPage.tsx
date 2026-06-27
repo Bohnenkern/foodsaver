@@ -1,6 +1,10 @@
-import React, { useEffect } from 'react';
+/**
+ * DashboardPage – the main application view.
+ */
+import React, { useEffect, useState, useCallback } from 'react';
 import { useUser } from '../context/UserContext';
 import { useProducts } from '../hooks/useProducts';
+import { itemsApi } from '../api/client';
 import ImageUploader from '../components/ImageUploader';
 import ProductList from '../components/ProductList';
 import FloatingActionMenu from '../components/FloatingActionMenu';
@@ -9,28 +13,88 @@ import CameraView from '../components/CameraView';
 import ChatModal from '../components/ChatModal';
 import BarcodeScanner from '../components/BarcodeScanner';
 import SavingsScore from '../components/SavingsScore';
+import ItemFormModal from '../components/ItemFormModal';
 import { scanBarcode } from '../api/barcodeApi';
-import type { Product } from '../types';
+import type { Product, ItemCreateManual, SavingsSummary } from '../types';
 import '../styles/DashboardPage.css';
 
 const DashboardPage: React.FC = () => {
   const { user } = useUser();
-  const { products, isLoading, error, fetchProducts, addProducts, removeProduct } = useProducts();
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
-  const [isCameraModalOpen, setIsCameraModalOpen] = React.useState(false);
-  const [cameraFile, setCameraFile] = React.useState<File | null>(null);
-  const [isChatOpen, setIsChatOpen] = React.useState(false);
-  const [isBarcodeOpen, setIsBarcodeOpen] = React.useState(false);
-  const [barcodeLoading, setBarcodeLoading] = React.useState(false);
+  const { products, isLoading, error, fetchProducts, addProducts, removeProduct, updateProductInList } = useProducts();
+
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
+  const [cameraFile, setCameraFile] = useState<File | null>(null);
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | undefined>(undefined);
+  const [savingsSummary, setSavingsSummary] = useState<SavingsSummary | null>(null);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isBarcodeOpen, setIsBarcodeOpen] = useState(false);
+  const [barcodeLoading, setBarcodeLoading] = useState(false);
+
+  const fetchSavingsSummary = useCallback(async () => {
+    try {
+      const summary = await itemsApi.savingsSummary();
+      setSavingsSummary(summary);
+    } catch {
+      // non-critical — score shows without backend data
+    }
+  }, []);
 
   useEffect(() => {
     if (user) {
       fetchProducts();
+      fetchSavingsSummary();
     }
-  }, [user, fetchProducts]);
+  }, [user, fetchProducts, fetchSavingsSummary]);
 
   const handleAnalysisComplete = (newProducts: Product[]) => {
     addProducts(newProducts);
+    fetchSavingsSummary();
+  };
+
+  const handleConsume = async (id: number) => {
+    await itemsApi.consume(id);
+    removeProduct(id);
+    fetchSavingsSummary();
+  };
+
+  const handleWaste = async (id: number) => {
+    await itemsApi.waste(id);
+    removeProduct(id);
+    fetchSavingsSummary();
+  };
+
+  const handleConsumePartial = async (id: number, amount: number) => {
+    const result = await itemsApi.consumePartial(id, amount);
+    if (result.finalized || result.item === null) {
+      removeProduct(id);
+      fetchSavingsSummary();
+    } else {
+      updateProductInList(result.item);
+    }
+  };
+
+  const handleEdit = (product: Product) => {
+    setEditingProduct(product);
+    setIsFormModalOpen(true);
+  };
+
+  const handleFormSave = async (data: ItemCreateManual) => {
+    if (editingProduct) {
+      const updated = await itemsApi.update(editingProduct.id, data);
+      updateProductInList(updated);
+    } else {
+      const created = await itemsApi.create(data);
+      addProducts([created]);
+    }
+    setIsFormModalOpen(false);
+    setEditingProduct(undefined);
+  };
+
+  const handleFormClose = () => {
+    setIsFormModalOpen(false);
+    setEditingProduct(undefined);
   };
 
   const handleBarcodeDetected = async (code: string) => {
@@ -44,10 +108,6 @@ const DashboardPage: React.FC = () => {
     } finally {
       setBarcodeLoading(false);
     }
-  };
-
-  const handleDelete = (productId: number) => {
-    removeProduct(productId);
   };
 
   // ── Not logged in ──────────────────────────────────────────────────────────
@@ -82,50 +142,54 @@ const DashboardPage: React.FC = () => {
   // ── Logged in ──────────────────────────────────────────────────────────────
   return (
     <div className="dashboard">
-      {error && (
-        <div className="dashboard__error" role="alert">⚠️ {error}</div>
-      )}
-      <section className="dashboard__list-section" style={{ maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
+      {error && <div className="dashboard__error" role="alert">⚠️ {error}</div>}
+
       <section className="dashboard__score-section">
-        <SavingsScore products={products} />
+        <SavingsScore products={products} savingsSummary={savingsSummary} />
       </section>
-      <section className="dashboard__upload-section">
-        <ImageUploader onAnalysisComplete={handleAnalysisComplete} />
-      </section>
-        <ProductList products={products} isLoading={isLoading} onDelete={handleDelete} />
+
+      <section className="dashboard__list-section">
+        <ProductList
+          products={products}
+          isLoading={isLoading}
+          onDelete={removeProduct}
+          onConsume={handleConsume}
+          onWaste={handleWaste}
+          onConsumePartial={handleConsumePartial}
+          onEdit={handleEdit}
+        />
       </section>
 
       <FloatingActionMenu
-        onUploadPhoto={() => { setCameraFile(null); setIsModalOpen(true); }}
-        onTakePhoto={() => { setIsCameraModalOpen(true); }}
-        onScanBarcode={() => { setIsBarcodeOpen(true); }}
+        onUploadPhoto={() => { setCameraFile(null); setIsUploadModalOpen(true); }}
+        onTakePhoto={() => setIsCameraModalOpen(true)}
+        onScanBarcode={() => setIsBarcodeOpen(true)}
+        onAddManual={() => { setEditingProduct(undefined); setIsFormModalOpen(true); }}
       />
 
-      {/* Upload/Preview Modal */}
-      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setCameraFile(null); }}>
-        <ImageUploader 
+      <Modal isOpen={isUploadModalOpen} onClose={() => { setIsUploadModalOpen(false); setCameraFile(null); }}>
+        <ImageUploader
           initialFile={cameraFile}
-          onCancel={() => { setIsModalOpen(false); setCameraFile(null); }}
-          onAnalysisComplete={(p) => { 
-            handleAnalysisComplete(p); 
-            setIsModalOpen(false); 
-            setCameraFile(null); 
-          }} 
+          onCancel={() => { setIsUploadModalOpen(false); setCameraFile(null); }}
+          onAnalysisComplete={(p) => { handleAnalysisComplete(p); setIsUploadModalOpen(false); setCameraFile(null); }}
         />
       </Modal>
 
-      {/* Camera Modal */}
       <Modal isOpen={isCameraModalOpen} onClose={() => setIsCameraModalOpen(false)}>
         {isCameraModalOpen && (
-          <CameraView 
+          <CameraView
             onCancel={() => setIsCameraModalOpen(false)}
-            onCapture={(file) => {
-              setCameraFile(file);
-              setIsCameraModalOpen(false);
-              setIsModalOpen(true);
-            }}
+            onCapture={(file) => { setCameraFile(file); setIsCameraModalOpen(false); setIsUploadModalOpen(true); }}
           />
         )}
+      </Modal>
+
+      <Modal isOpen={isFormModalOpen} onClose={handleFormClose}>
+        <ItemFormModal
+          product={editingProduct}
+          onSave={handleFormSave}
+          onCancel={handleFormClose}
+        />
       </Modal>
 
       {/* Barcode Scanner Modal */}

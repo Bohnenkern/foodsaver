@@ -6,7 +6,10 @@
  * - Normalises all API errors into a consistent Error object.
  */
 import axios from 'axios';
-import type { AuthSession, Product, ImageAnalysisResponse } from '../types';
+import type {
+  AuthSession, Product, ImageAnalysisResponse,
+  SavingsSummary, ItemCreateManual, ConsumePartialResponse,
+} from '../types';
 
 // ── Axios instance ────────────────────────────────────────────────────────────
 
@@ -65,6 +68,50 @@ export const productsApi = {
 
   delete: async (productId: number): Promise<void> => {
     await apiClient.delete(`/api/items/${productId}`);
+  },
+};
+
+// ── Items API ─────────────────────────────────────────────────────────────────
+
+export const itemsApi = {
+  list: async (userId: string): Promise<Product[]> => {
+    const { data } = await apiClient.get<Product[]>('/api/items', { params: { user_id: userId } });
+    return data;
+  },
+
+  create: async (payload: ItemCreateManual): Promise<Product> => {
+    const { data } = await apiClient.post<Product>('/api/items', payload);
+    return data;
+  },
+
+  update: async (itemId: number, payload: Partial<ItemCreateManual>): Promise<Product> => {
+    const { data } = await apiClient.put<Product>(`/api/items/${itemId}`, payload);
+    return data;
+  },
+
+  delete: async (itemId: number): Promise<void> => {
+    await apiClient.delete(`/api/items/${itemId}`);
+  },
+
+  consume: async (itemId: number): Promise<void> => {
+    await apiClient.post(`/api/items/${itemId}/consume`);
+  },
+
+  waste: async (itemId: number): Promise<void> => {
+    await apiClient.post(`/api/items/${itemId}/waste`);
+  },
+
+  consumePartial: async (itemId: number, amountConsumed: number): Promise<ConsumePartialResponse> => {
+    const { data } = await apiClient.post<ConsumePartialResponse>(
+      `/api/items/${itemId}/consume-partial`,
+      { amount_consumed: amountConsumed },
+    );
+    return data;
+  },
+
+  savingsSummary: async (): Promise<SavingsSummary> => {
+    const { data } = await apiClient.get<SavingsSummary>('/api/items/savings-summary');
+    return data;
   },
 };
 

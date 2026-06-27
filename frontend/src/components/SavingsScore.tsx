@@ -1,9 +1,10 @@
 import React from 'react';
-import type { Product } from '../types';
+import type { Product, SavingsSummary } from '../types';
 import '../styles/SavingsScore.css';
 
 interface SavingsScoreProps {
   products: Product[];
+  savingsSummary: SavingsSummary | null;
 }
 
 // Baseline: average German household wastes ~30% of grocery value
@@ -30,11 +31,11 @@ export interface Level {
 }
 
 const LEVELS: Level[] = [
-  { index: 0, name: 'Beginner',        description: 'Erste Schritte' },
-  { index: 1, name: 'Conscious Eater', description: 'Bewusster Konsum' },
-  { index: 2, name: 'Waste Fighter',   description: 'Gegen Verschwendung' },
-  { index: 3, name: 'Food Hero',       description: 'Echter Unterschied' },
-  { index: 4, name: 'Zero Waste Legend', description: 'Inspirierend' },
+  { index: 0, name: 'Fresh Start',                description: 'Willkommen im FoodSaver Game' },
+  { index: 1, name: 'Habit Loading',              description: 'Gewohnheit entsteht, sieht man schon' },
+  { index: 2, name: 'Waste Fighter',              description: 'Du bist im Flow' },
+  { index: 3, name: 'Food Hero',                  description: 'Du kaufst smarter als die meisten' },
+  { index: 4, name: 'Grandmaster: Zero Waste Legend', description: 'Absolute legend status' },
 ];
 
 function getLevel(wasteRate: number, hasData: boolean): Level {
@@ -143,60 +144,73 @@ const LevelIllustration: React.FC<{ levelIndex: number }> = ({ levelIndex }) => 
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-const SavingsScore: React.FC<SavingsScoreProps> = ({ products }) => {
+const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary }) => {
   const stats = computeStats(products);
   const score = getScore(stats.wasteRate);
-  const avgWastePercent = Math.round(AVG_WASTE_RATE * 100);
-  const userWastePercent = Math.round(stats.wasteRate * 100);
-  const hasData = products.some((p) => p.price !== null);
-  const isBetter = stats.savedVsAverage >= 0;
+
+  // Hero shows real backend total_saved_eur; fall back to computed estimate while loading
+  const heroAmount = savingsSummary?.total_saved_eur ?? stats.savedVsAverage;
+  const isPositive = heroAmount >= 0;
 
   return (
     <div className="savings-score">
-      {/* ── Hero: Big green number ──────────────────────────────────────── */}
-      <div className={`savings-score__hero savings-score__hero--${isBetter ? 'green' : 'red'}`}>
+      {/* ── Hero ───────────────────────────────────────────────────────────── */}
+      <div className={`savings-score__hero savings-score__hero--${isPositive ? 'green' : 'red'}`}>
         <div className="savings-score__hero-main">
           <p className="savings-score__hero-eyebrow">
-            {isBetter ? 'Du hast gespart' : 'Mehr als der Durchschnitt verschwendet'}
+            {isPositive ? 'Gerettete Lebensmittel im Wert von' : 'Bisher verschwendet'}
           </p>
           <p className="savings-score__hero-amount">
-            {isBetter ? '+' : '–'}€{fmt(Math.abs(stats.savedVsAverage))}
+            {isPositive ? '+' : '–'}€{fmt(Math.abs(heroAmount))}
           </p>
           <p className="savings-score__hero-sub">
-            gegenüber dem Durchschnitt · du: {userWastePercent}% Verschwendung | Ø: {avgWastePercent}%
+            Lvl {stats.level.index + 1} · {stats.level.name}
           </p>
         </div>
         <LevelIllustration levelIndex={stats.level.index} />
         <div className="savings-score__level-badge">
-          <span className="savings-score__level-badge-text">
-            Lvl {stats.level.index + 1} · {stats.level.name}
-          </span>
+          <span className="savings-score__level-badge-text">{score} / 100 Punkte</span>
           <div className="savings-score__bar-wrap">
             <div className="savings-score__bar-fill" style={{ width: `${score}%` }} />
           </div>
         </div>
       </div>
 
-      {/* ── Two secondary cards ─────────────────────────────────────────── */}
+      {/* ── Three metric cards ──────────────────────────────────────────────── */}
       <div className="savings-score__cards">
-        <div className="savings-score__card savings-score__card--blue">
-          <MetricIllustration type="co2" positive />
-          <span className="savings-score__card-value">{stats.co2SavedKg.toFixed(1)} kg</span>
-          <span className="savings-score__card-label">CO₂ eingespart</span>
-          <span className="savings-score__card-sub">vs. Ø Haushalt</span>
-        </div>
-
         <div className="savings-score__card savings-score__card--amber">
           <MetricIllustration type="meals" positive />
-          <span className="savings-score__card-value">{stats.mealsSaved}</span>
-          <span className="savings-score__card-label">Mahlzeiten gerettet</span>
-          <span className="savings-score__card-sub">kurz vor Ablauf</span>
+          <span className="savings-score__card-value">{savingsSummary?.items_rescued ?? '–'}</span>
+          <span className="savings-score__card-label">Lebensmittel gerettet</span>
+          <span className="savings-score__card-sub">kurz vor Ablauf verbraucht</span>
+        </div>
+
+        <div className="savings-score__card savings-score__card--blue">
+          <MetricIllustration type="co2" positive />
+          <span className="savings-score__card-value">
+            {savingsSummary ? `${savingsSummary.streak_weeks}w` : '–'}
+          </span>
+          <span className="savings-score__card-label">Streak ohne Waste</span>
+          <span className="savings-score__card-sub">Wochen</span>
+        </div>
+
+        <div className={`savings-score__card savings-score__card--${(savingsSummary?.items_wasted ?? 0) > 0 ? 'red' : 'green'}`}>
+          <MetricIllustration type="savings" positive={(savingsSummary?.items_wasted ?? 0) === 0} />
+          <span className="savings-score__card-value">
+            {savingsSummary ? savingsSummary.items_wasted : '–'}
+          </span>
+          <span className="savings-score__card-label">Weggeworfen</span>
+          <span className="savings-score__card-sub">
+            {savingsSummary && savingsSummary.total_wasted_eur > 0
+              ? `€${fmt(savingsSummary.total_wasted_eur)} Verlust`
+              : 'Artikel insgesamt'}
+          </span>
         </div>
       </div>
 
-      {!hasData && (
+      {!savingsSummary && products.length === 0 && (
         <p className="savings-score__empty">
-          Scanne Produkte mit Preisen, um deinen Score zu sehen.
+          Scanne Produkte, um deinen Score zu sehen.
         </p>
       )}
     </div>

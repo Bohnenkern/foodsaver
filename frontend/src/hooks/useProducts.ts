@@ -13,7 +13,8 @@ interface UseProductsReturn {
   error: string | null;
   fetchProducts: () => Promise<void>;
   addProducts: (newProducts: Product[]) => void;
-  removeProduct: (productId: number) => Promise<void>;
+  removeProduct: (productId: number) => void;
+  updateProductInList: (updated: Product) => void;
 }
 
 export const useProducts = (): UseProductsReturn => {
@@ -45,14 +46,13 @@ export const useProducts = (): UseProductsReturn => {
     });
   }, []);
 
-  const removeProduct = useCallback(async (productId: number) => {
-    try {
-      await productsApi.delete(productId);
-      setProducts((prev) => prev.filter((p) => p.id !== productId));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete product');
-    }
+  const removeProduct = useCallback((productId: number) => {
+    setProducts((prev) => prev.filter((p) => p.id !== productId));
   }, []);
 
-  return { products, isLoading, error, fetchProducts, addProducts, removeProduct };
+  const updateProductInList = useCallback((updated: Product) => {
+    setProducts((prev) => prev.map((p) => p.id === updated.id ? updated : p));
+  }, []);
+
+  return { products, isLoading, error, fetchProducts, addProducts, removeProduct, updateProductInList };
 };

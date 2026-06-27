@@ -9,11 +9,11 @@ Responsibilities:
 """
 
 import logging
-from datetime import date
+from datetime import date, datetime, timezone
 from sqlalchemy.orm import Session
 
 from app.db import models
-from app.db.schemas import DetectedItem
+from app.db.schemas import DetectedItem, ItemCreateManual, ItemUpdate
 from app.services.llm import call_llm, encode_image_to_base64, LLMError
 
 logger = logging.getLogger(__name__)
@@ -183,3 +183,115 @@ def delete_item(db: Session, item_id: int, user_id: str) -> bool:
     db.delete(item)
     db.commit()
     return True
+
+
+# ── Create / Update ───────────────────────────────────────────────────────────
+
+
+def create_item(db: Session, user_id: str, payload: ItemCreateManual) -> models.Item:
+    item = models.Item(
+        user_id=user_id,
+        name=payload.name,
+        category=payload.category,
+        expected_expiration_date=payload.expected_expiration_date,
+        amount=payload.amount,
+        unit=payload.unit,
+        estimated_calories=payload.estimated_calories,
+        price=payload.price,
+        status="new",
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+def update_item(db: Session, item_id: int, user_id: str, payload: ItemUpdate) -> models.Item | None:
+    item = (
+        db.query(models.Item)
+        .filter(models.Item.id == item_id, models.Item.user_id == user_id)
+        .first()
+    )
+    if item is None:
+        return None
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(item, field, value)
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+# ── Consume / Waste ───────────────────────────────────────────────────────────
+
+
+def finalize_item(db: Session, item: models.Item, status: str) -> None:
+    """Update user stats based on status ('consumed' or 'wasted'), then delete the item."""
+    user = db.query(models.User).filter(models.User.user_id == item.user_id).first()
+    if user is None:
+        db.delete(item)
+        db.commit()
+        return
+
+    is_near_expiry = False
+    if item.expected_expiration_date:
+        days_left = (item.expected_expiration_date - date.today()).days
+        is_near_expiry = days_left < 7
+
+    if status == "consumed":
+        user.total_saved_eur = (user.total_saved_eur or 0.0) + (item.price or 0.0)
+        if is_near_expiry:
+            user.items_rescued = (user.items_rescued or 0) + 1
+    else:  # wasted
+        user.total_wasted_eur = (user.total_wasted_eur or 0.0) + (item.price or 0.0)
+        user.items_wasted = (user.items_wasted or 0) + 1
+        user.last_waste_at = datetime.now(timezone.utc)
+
+    db.delete(item)
+    db.commit()
+
+
+def consume_partial(db: Session, item_id: int, user_id: str, amount_consumed: float) -> models.Item | None:
+    """
+    Reduce item.amount by amount_consumed.
+    If the remaining amount <= 0, finalize as consumed and return None.
+    Otherwise commit the updated amount and return the item.
+    """
+    item = (
+        db.query(models.Item)
+        .filter(models.Item.id == item_id, models.Item.user_id == user_id)
+        .first()
+    )
+    if item is None:
+        return None
+    item.amount = (item.amount or 0.0) - amount_consumed
+    if item.amount <= 0:
+        finalize_item(db, item, "consumed")
+        return None
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+# ── Savings summary ───────────────────────────────────────────────────────────
+
+
+def get_savings_summary(db: Session, user_id: str) -> dict:
+    user = db.query(models.User).filter(models.User.user_id == user_id).first()
+    if user is None:
+        return {"total_saved_eur": 0.0, "total_wasted_eur": 0.0, "items_rescued": 0, "items_wasted": 0, "streak_weeks": 0}
+
+    now = datetime.now(timezone.utc)
+    if user.last_waste_at is None:
+        ref = user.created_at.replace(tzinfo=timezone.utc)
+        streak_weeks = int((now - ref).days / 7)
+    else:
+        ref = user.last_waste_at.replace(tzinfo=timezone.utc)
+        streak_weeks = int((now - ref).days / 7)
+
+    return {
+        "total_saved_eur": user.total_saved_eur or 0.0,
+        "total_wasted_eur": user.total_wasted_eur or 0.0,
+        "items_rescued": user.items_rescued or 0,
+        "items_wasted": user.items_wasted or 0,
+        "streak_weeks": streak_weeks,
+    }
