@@ -6,6 +6,7 @@ import { useUser } from '../context/UserContext';
 import { useProducts } from '../hooks/useProducts';
 import ImageUploader from '../components/ImageUploader';
 import ProductList from '../components/ProductList';
+import SavingsScore from '../components/SavingsScore';
 import type { Product } from '../types';
 import '../styles/DashboardPage.css';
 
@@ -62,6 +63,9 @@ const DashboardPage: React.FC = () => {
       {error && (
         <div className="dashboard__error" role="alert">⚠️ {error}</div>
       )}
+      <section className="dashboard__score-section">
+        <SavingsScore products={products} />
+      </section>
       <section className="dashboard__upload-section">
         <ImageUploader onAnalysisComplete={handleAnalysisComplete} />
       </section>
