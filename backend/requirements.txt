@@ -20,3 +20,7 @@ Pillow==11.0.0              # image validation / processing
 # ── Utilities ─────────────────────────────────────────────────────────────────
 python-dotenv==1.0.1        # .env file support (local dev)
 httpx==0.28.1               # async HTTP client (used by OpenAI SDK)
+
+# ── Login Security ────────────────────────────────────────────────────────────
+passlib[bcrypt]      # Passwort-Hashing
+python-jose[cryptography]  # JWT
