@@ -68,7 +68,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete, initi
     try {
       const result = await imagesApi.analyze(selectedFile);
       setSuccessMsg(`✓ ${result.message}`);
-      onAnalysisComplete(result.products);
+      onAnalysisComplete(result.items);
       setSelectedFile(null);
       setPreview(null);
     } catch (err) {

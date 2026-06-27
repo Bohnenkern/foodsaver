@@ -3,11 +3,11 @@ SQLAlchemy ORM models.
 
 Tables:
 - users    – registered users via Google SSO
-- products – food products detected per user, with expiry estimates
+- items    – food items detected per user, with expiry estimates
 """
 
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Float, Date, DateTime, ForeignKey, Text, Enum
+from sqlalchemy import Column, Integer, String, Float, Date, DateTime, ForeignKey, Text
 from sqlalchemy.orm import relationship
 from app.db.database import Base
 
@@ -16,15 +16,14 @@ class User(Base):
     """Represents an application user authenticated via Google SSO."""
 
     __tablename__ = "users"
-    __table_args__ = {"sqlite_autoincrement": True}
 
-    user_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    display_name = Column(String(256))
+    # user_id = google_sub string (stable Google identifier used as PK and FK target)
+    user_id = Column(String(256), primary_key=True, index=True)
+    google_sub = Column(String(256), unique=True, nullable=False, index=True)
     email = Column(String(256), nullable=False, default="")
-    password_hash = Column(String(256), nullable=False, default="")
-    google_sub = Column(String(256),unique=True, nullable=False, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    display_name = Column(String(256), nullable=True)
     avatar_url = Column(Text, nullable=True)  # Google profile picture URL
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     last_login_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Cascade delete so items are removed with the user.
@@ -41,26 +40,29 @@ class Item(Base):
 
     __tablename__ = "items"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
 
-    # User relation.
+    # User relation – FK to users.user_id (String)
     user_id = Column(
-        Integer,
+        String(256),
         ForeignKey("users.user_id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
 
-    # Item details.
+    # Item details (filled by LLM)
     name = Column(String(256), nullable=False)
-    category = Column(String(128))
-    estimated_expiry_date = Column(Date)
-    price = Column(Float)
+    category = Column(String(128), nullable=True)
+    expected_expiration_date = Column(Date, nullable=True)
     amount = Column(Float, nullable=False, default=1.0)
-    unit = Column(Enum("ml", "g", "pcs"), nullable=False, default="pcs")
-    status = Column(Enum("NEW", "OPENED", "COOKED", "WASTED"), nullable=False, default="NEW")
+    unit = Column(String(32), nullable=False, default="pcs")    # ml | g | pcs
+    status = Column(String(32), nullable=False, default="new")  # new | opened | cooked | wasted
     estimated_calories = Column(Integer, nullable=False, default=0)
-    # Timestamps.
+    price = Column(Float, nullable=True)
+    confidence_score = Column(Float, nullable=True)             # 0.0 – 1.0
+
+    # Source image
+    image_path = Column(String(512), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relationship back to User.

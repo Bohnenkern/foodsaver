@@ -23,7 +23,7 @@ router = APIRouter(prefix="/items", tags=["items"])
     summary="List items for a user (sorted by expiry date, soonest first)",
 )
 def list_items(
-    user_id: int = Query(..., description="The numeric user_id to fetch items for"),
+    user_id: str = Query(..., description="The user_id (google_sub) to fetch items for"),
     skip: int = Query(0, ge=0),
     limit: int = Query(200, ge=1, le=500),
     db: Session = Depends(get_db),
@@ -46,7 +46,7 @@ def list_items(
 )
 def delete_item(
     item_id: int,
-    user_id: int = Query(..., description="The owner's user_id"),
+    user_id: str = Query(..., description="The owner's user_id (google_sub)"),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> None:
