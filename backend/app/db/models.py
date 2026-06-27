@@ -21,7 +21,7 @@ class User(Base):
     user_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     display_name = Column(String(256))
     email = Column(String(256), nullable=False, default="")
-    password = Column(String(256), nullable=False, default="")
+    password_hash = Column(String(256), nullable=False, default="")
     google_id = Column(String(256))
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 

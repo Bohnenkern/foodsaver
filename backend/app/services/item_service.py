@@ -1,11 +1,11 @@
 """
-Product service: business logic for food product management.
+item service: business logic for food item management.
 
 Responsibilities:
 - Build and send the LLM prompt for image analysis.
-- Parse LLM JSON output into ProductCreate schemas.
-- Persist detected products to the database.
-- Retrieve user-specific products sorted by expiry date.
+- Parse LLM JSON output into DetectedItem schemas.
+- Persist detected items to the database.
+- Retrieve user-specific items sorted by expiry date.
 """
 
 import json
@@ -14,7 +14,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from app.db import models
-from app.db.schemas import DetectedProduct, ProductCreate, ProductRead
+from app.db.schemas import DetectedItem
 from app.services.llm import call_llm, encode_image_to_base64, LLMError
 
 logger = logging.getLogger(__name__)
@@ -23,24 +23,24 @@ logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = (
     "You are a food expiry date estimator. The user provides an image of groceries "
-    "or food products. Your job is to identify each product and estimate its expiry "
-    "date based on the product type and common knowledge about shelf life."
+    "or food items. Your job is to identify each item and estimate its expiry "
+    "date based on the item type and common knowledge about shelf life."
 )
 
 ANALYSIS_PROMPT = """
-Analyse the image and identify all food products visible.
+Analyse the image and identify all food items visible.
 
-For each product return:
-- name: product name (string)
+For each item return:
+- name: item name (string)
 - category: food category, e.g. "Dairy", "Vegetables", "Meat", "Bakery", "Canned goods" (string or null)
-- estimated_expiry_date: ISO date string (YYYY-MM-DD) estimating when the product expires.
-  Base your estimate on today's date ({today}) and typical shelf life for that product type.
+- estimated_expiry_date: ISO date string (YYYY-MM-DD) estimating when the item expires.
+  Base your estimate on today's date ({today}) and typical shelf life for that item type.
   If a visible expiry date is shown on the packaging, use that.
 - confidence_score: float 0.0-1.0 indicating how confident you are in the estimate.
 
 Respond ONLY with valid JSON in this exact structure:
 {{
-  "products": [
+  "items": [
     {{
       "name": "...",
       "category": "...",
@@ -60,10 +60,9 @@ async def analyse_image(
     user_id: int,
     image_bytes: bytes,
     image_media_type: str = "image/jpeg",
-    image_path: str | None = None,
 ) -> list[models.Item]:
     """
-    Analyse an uploaded food image via LLM and persist detected products.
+    Analyse an uploaded food image via LLM and persist detected items.
 
     Parameters
     ----------
@@ -76,7 +75,7 @@ async def analyse_image(
     Returns
     -------
     list[models.Item]
-        Newly created product records, sorted by estimated_expiry_date ASC.
+        Newly created item records, sorted by estimated_expiry_date ASC.
     """
     today = date.today().isoformat()
     prompt = ANALYSIS_PROMPT.format(today=today)
@@ -96,18 +95,18 @@ async def analyse_image(
         logger.error("LLM analysis failed: %s", exc)
         raise
 
-    detected_raw = raw.get("products", [])
-    logger.info("LLM detected %d products", len(detected_raw))
+    detected_raw = raw.get("items", [])
+    logger.info("LLM detected %d items", len(detected_raw))
 
-    products: list[models.Item] = []
+    items: list[models.Item] = []
     for item in detected_raw:
         try:
-            parsed = DetectedProduct.model_validate(item)
+            parsed = DetectedItem.model_validate(item)
         except Exception as exc:
-            logger.warning("Skipping malformed product entry %s: %s", item, exc)
+            logger.warning("Skipping malformed item entry %s: %s", item, exc)
             continue
 
-        product = models.Item(
+        item = models.Item(
             user_id=user_id,
             name=parsed.name,
             category=parsed.category,
@@ -117,31 +116,29 @@ async def analyse_image(
             unit=parsed.unit,
             status=parsed.status,
             estimated_calories=parsed.estimated_calories,
-            confidence_score=parsed.confidence_score,
-            image_path=image_path,
         )
-        db.add(product)
-        products.append(product)
+        db.add(item)
+        items.append(item)
 
     db.commit()
-    for p in products:
+    for p in items:
         db.refresh(p)
 
-    logger.info("Persisted %d products for user_id=%s", len(products), user_id)
-    return sorted(products, key=lambda p: (p.estimated_expiry_date is None, p.estimated_expiry_date))
+    logger.info("Persisted %d items for user_id=%s", len(items), user_id)
+    return sorted(items, key=lambda p: (p.estimated_expiry_date is None, p.estimated_expiry_date))
 
 
 # Retrieval
 
 
-def get_products_for_user(
+def get_items_for_user(
     db: Session,
     user_id: int,
     skip: int = 0,
     limit: int = 200,
 ) -> list[models.Item]:
     """
-    Return all products for a given user, sorted by expiry date ascending
+    Return all items for a given user, sorted by expiry date ascending
     (soonest expiring first, nulls last).
     """
     return (
@@ -157,21 +154,21 @@ def get_products_for_user(
     )
 
 
-def delete_product(db: Session, product_id: int, user_id: str) -> bool:
+def delete_item(db: Session, item_id: int, user_id: int) -> bool:
     """
-    Delete a product by ID, scoped to the owning user.
+    Delete a item by ID, scoped to the owning user.
     Returns True if deleted, False if not found.
     """
-    product = (
+    item = (
         db.query(models.Item)
         .filter(
-            models.Item.id == product_id,
+            models.Item.id == item_id,
             models.Item.user_id == user_id,
         )
         .first()
     )
-    if product is None:
+    if item is None:
         return False
-    db.delete(product)
+    db.delete(item)
     db.commit()
     return True

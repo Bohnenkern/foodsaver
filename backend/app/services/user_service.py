@@ -2,12 +2,57 @@
 User service: business logic for user management.
 """
 
+import base64
+import hashlib
+import hmac
 import logging
+import secrets
+
 from sqlalchemy.orm import Session
+
 from app.db import models
 from app.db.schemas import UserCreate
 
 logger = logging.getLogger(__name__)
+
+PASSWORD_HASH_ALGORITHM = "pbkdf2_sha256"
+PASSWORD_HASH_ITERATIONS = 260_000
+SALT_BYTES = 16
+
+
+def hash_password(password: str) -> str:
+    """Hash a plaintext password for storage."""
+    salt = secrets.token_bytes(SALT_BYTES)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt,
+        PASSWORD_HASH_ITERATIONS,
+    )
+    salt_b64 = base64.urlsafe_b64encode(salt).decode("ascii")
+    digest_b64 = base64.urlsafe_b64encode(digest).decode("ascii")
+    return f"{PASSWORD_HASH_ALGORITHM}${PASSWORD_HASH_ITERATIONS}${salt_b64}${digest_b64}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """Return True when a plaintext password matches a stored password hash."""
+    try:
+        algorithm, iterations_text, salt_b64, digest_b64 = stored_hash.split("$", 3)
+        if algorithm != PASSWORD_HASH_ALGORITHM:
+            return False
+        iterations = int(iterations_text)
+        salt = base64.urlsafe_b64decode(salt_b64.encode("ascii"))
+        expected_digest = base64.urlsafe_b64decode(digest_b64.encode("ascii"))
+    except (ValueError, TypeError):
+        return False
+
+    actual_digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt,
+        iterations,
+    )
+    return hmac.compare_digest(actual_digest, expected_digest)
 
 
 def get_user_by_user_id(db: Session, user_id: int) -> models.User | None:
@@ -20,7 +65,7 @@ def create_user(db: Session, payload: UserCreate) -> models.User:
     user = models.User(
         display_name=payload.display_name,
         email=payload.email or "",
-        password=payload.password or "",
+        password_hash=hash_password(payload.password) if payload.password else "",
         google_id=payload.google_id,
     )
     db.add(user)

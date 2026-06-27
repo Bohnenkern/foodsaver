@@ -12,8 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.db.database import get_db
-from app.db.schemas import ImageAnalysisResponse, ProductRead
-from app.services import product_service, user_service
+from app.db.schemas import ImageAnalysisResponse, ItemRead
+from app.services import item_service, user_service
 from app.services.llm import LLMError
 
 logger = logging.getLogger(__name__)
@@ -52,12 +52,12 @@ def _save_image(image_bytes: bytes, content_type: str) -> str:
     description=(
         "Accepts a multipart image file and a user_id. "
         "Sends the image to the configured OpenAI vision model, "
-        "stores detected products in the database, and returns them "
+        "stores detected items in the database, and returns them "
         "sorted by estimated expiry date (soonest first)."
     ),
 )
 async def analyze_image(
-    user_id: str = Form(..., description="The user_id of the uploader"),
+    user_id: int = Form(..., description="The numeric user_id of the uploader"),
     file: UploadFile = File(..., description="JPEG, PNG or WebP image of food items"),
     db: Session = Depends(get_db),
 ) -> ImageAnalysisResponse:
@@ -94,7 +94,7 @@ async def analyze_image(
 
     # ── LLM Analysis ──────────────────────────────────────────────────────────
     try:
-        products = await product_service.analyse_image(
+        items = await item_service.analyse_image(
             db=db,
             user_id=user_id,
             image_bytes=image_bytes,
@@ -108,6 +108,9 @@ async def analyze_image(
         )
 
     return ImageAnalysisResponse(
-        products=[ProductRead.model_validate(p) for p in products],
-        message=f"Detected {len(products)} product(s).",
+        items=[
+            ItemRead.model_validate(item).model_copy(update={"image_path": image_path})
+            for item in items
+        ],
+        message=f"Detected {len(items)} item(s).",
     )
