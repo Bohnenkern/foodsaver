@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     # ── Database ─────────────────────────────────────────────────────────────
     DATABASE_URL: str = "sqlite:////data/foodsaver.db"
 
+    # ── Auth ─────────────────────────────────────────────────────────────────
+    SECRET_KEY: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
     # ── CORS ─────────────────────────────────────────────────────────────────
     # Comma-separated list of allowed origins
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://localhost:80,http://localhost"
