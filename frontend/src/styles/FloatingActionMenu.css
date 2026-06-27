@@ -86,15 +86,30 @@
   .fab-container {
     bottom: 1.5rem;
     right: 1.5rem;
-    flex-direction: column-reverse;
+    flex-direction: row;
     align-items: flex-end;
   }
-  
-  .fab-menu {
-    flex-direction: column-reverse;
-    transform: translateY(20px);
+
+  .fab-main {
+    width: 48px;
+    height: 48px;
   }
-  
+
+  .fab-main__icon {
+    font-size: 1.6rem;
+  }
+
+  /* Menu floats above the button via absolute positioning so it
+     doesn't push the + button away from the bottom edge */
+  .fab-menu {
+    position: absolute;
+    bottom: calc(48px + 0.75rem);
+    right: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    transform: translateY(10px);
+  }
+
   .fab-container--open .fab-menu {
     transform: translateY(0);
   }

@@ -118,3 +118,13 @@
   transform: scale(1.1);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 }
+
+@media (max-width: 600px) {
+  .chat-fab {
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+    bottom: 5rem;   /* 1.5rem base + 48px fab-main + 0.75rem gap ≈ 5rem */
+    right: 1.5rem;
+  }
+}
