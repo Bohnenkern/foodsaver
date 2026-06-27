@@ -180,31 +180,37 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
       <div className="savings-score__cards">
         <div className="savings-score__card savings-score__card--amber">
           <MetricIllustration type="meals" positive />
-          <span className="savings-score__card-value">{savingsSummary?.items_rescued ?? '–'}</span>
-          <span className="savings-score__card-label">Lebensmittel gerettet</span>
-          <span className="savings-score__card-sub">kurz vor Ablauf verbraucht</span>
+          <div className="savings-score__card-content">
+            <span className="savings-score__card-value">{savingsSummary?.items_rescued ?? '–'}</span>
+            <span className="savings-score__card-label">Lebensmittel gerettet</span>
+            <span className="savings-score__card-sub">kurz vor Ablauf verbraucht</span>
+          </div>
         </div>
 
         <div className="savings-score__card savings-score__card--blue">
           <MetricIllustration type="co2" positive />
-          <span className="savings-score__card-value">
-            {savingsSummary ? `${savingsSummary.streak_weeks}w` : '–'}
-          </span>
-          <span className="savings-score__card-label">Streak ohne Waste</span>
-          <span className="savings-score__card-sub">Wochen</span>
+          <div className="savings-score__card-content">
+            <span className="savings-score__card-value">
+              {savingsSummary ? `${savingsSummary.streak_weeks}w` : '–'}
+            </span>
+            <span className="savings-score__card-label">Streak ohne Waste</span>
+            <span className="savings-score__card-sub">Wochen</span>
+          </div>
         </div>
 
         <div className={`savings-score__card savings-score__card--${(savingsSummary?.items_wasted ?? 0) > 0 ? 'red' : 'green'}`}>
           <MetricIllustration type="savings" positive={(savingsSummary?.items_wasted ?? 0) === 0} />
-          <span className="savings-score__card-value">
-            {savingsSummary ? savingsSummary.items_wasted : '–'}
-          </span>
-          <span className="savings-score__card-label">Weggeworfen</span>
-          <span className="savings-score__card-sub">
-            {savingsSummary && savingsSummary.total_wasted_eur > 0
-              ? `€${fmt(savingsSummary.total_wasted_eur)} Verlust`
-              : 'Artikel insgesamt'}
-          </span>
+          <div className="savings-score__card-content">
+            <span className="savings-score__card-value">
+              {savingsSummary ? savingsSummary.items_wasted : '–'}
+            </span>
+            <span className="savings-score__card-label">Weggeworfen</span>
+            <span className="savings-score__card-sub">
+              {savingsSummary && savingsSummary.total_wasted_eur > 0
+                ? `€${fmt(savingsSummary.total_wasted_eur)} Verlust`
+                : 'Artikel insgesamt'}
+            </span>
+          </div>
         </div>
       </div>
 

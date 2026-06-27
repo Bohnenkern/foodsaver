@@ -183,10 +183,6 @@
 
 /* ── Responsive ─────────────────────────────────────────────────────────────── */
 @media (max-width: 540px) {
-  .savings-score__cards {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .savings-score__hero {
     padding: var(--space-5);
   }
@@ -195,8 +191,32 @@
     font-size: 2.75rem;
   }
 
-  /* Illustration würde über die Zahl schweben — auf Mobile ausblenden */
   .savings-score__illustration {
     display: none;
+  }
+
+  .savings-score__cards {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .savings-score__card {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .savings-score__card-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+
+  .savings-score__card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 }
