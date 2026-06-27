@@ -43,6 +43,20 @@
   letter-spacing: -0.02em;
 }
 
+@media (max-width: 540px) {
+  .layout__header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .layout__main {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .layout__logo-text {
+    display: none;
+  }
+}
+
 /* ── Main ────────────────────────────────────────────────────────────────────── */
 .layout__main {
   flex: 1;
