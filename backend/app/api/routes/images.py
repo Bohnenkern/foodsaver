@@ -12,10 +12,11 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.schemas import ImageAnalysisResponse, ProductRead
+from app.db.schemas import ImageAnalysisResponse, ItemRead
 from app.db import models
 from app.api.dependencies import get_current_user
-from app.services import product_service
+from app.services import item_service
+
 from app.services.llm import LLMError
 
 logger = logging.getLogger(__name__)
@@ -48,8 +49,9 @@ def _save_image(image_bytes: bytes, content_type: str) -> str:
     summary="Upload a food image and analyse it with LLM",
     description=(
         "Requires a valid Bearer token. "
-        "Accepts a multipart image file, sends it to the OpenAI vision model, "
-        "stores detected products in the database, and returns them "
+        "Accepts a multipart image file. "
+        "Sends the image to the configured OpenAI vision model, "
+        "stores detected items in the database, and returns them "
         "sorted by estimated expiry date (soonest first)."
     ),
 )
@@ -76,19 +78,18 @@ async def analyze_image(
 
     # ── Save image ────────────────────────────────────────────────────────────
     try:
-        image_path = _save_image(image_bytes, content_type)
+        _save_image(image_bytes, content_type)
     except OSError as exc:
         logger.error("Failed to save image: %s", exc)
-        image_path = None  # Non-fatal – continue without storing
+        pass  # Non-fatal: continue without storing the uploaded image
 
     # ── LLM Analysis ──────────────────────────────────────────────────────────
     try:
-        products = await product_service.analyse_image(
+        items = await item_service.analyse_image(
             db=db,
             user_id=current_user.user_id,
             image_bytes=image_bytes,
             image_media_type=content_type,
-            image_path=image_path,
         )
     except LLMError as exc:
         raise HTTPException(
@@ -97,6 +98,6 @@ async def analyze_image(
         )
 
     return ImageAnalysisResponse(
-        products=[ProductRead.model_validate(p) for p in products],
-        message=f"Detected {len(products)} product(s).",
+        items=[ItemRead.model_validate(item) for item in items],
+        message=f"Detected {len(items)} item(s).",
     )
