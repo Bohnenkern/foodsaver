@@ -1,0 +1,61 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.yml – FoodSaver development & production stack
+#
+# Services:
+#   backend   – FastAPI / Uvicorn on port 8000
+#   frontend  – React / Nginx on port 80
+#
+# Volumes:
+#   foodsaver_data – SQLite DB + uploaded images (persisted across restarts)
+#
+# Usage:
+#   cp .env.example .env   # fill in OPENAI_API_KEY
+#   docker-compose up --build
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: '3.9'
+
+services:
+  # ── Backend ────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: foodsaver_backend
+    restart: unless-stopped
+    env_file:
+      - .env                     # root-level .env file
+    environment:
+      DATABASE_URL: sqlite:////data/foodsaver.db
+    volumes:
+      - foodsaver_data:/data     # persist SQLite DB and uploaded images
+    ports:
+      - "8000:8000"              # expose for local dev / direct access
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # ── Frontend ───────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # The browser makes direct API calls to the backend.
+        # On a server: replace with your actual backend URL/domain.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    container_name: foodsaver_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+# ── Named volumes ──────────────────────────────────────────────────────────
+volumes:
+  foodsaver_data:
+    driver: local

@@ -1,0 +1,22 @@
+# ── Web framework ────────────────────────────────────────────────────────────
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+
+# ── Database ─────────────────────────────────────────────────────────────────
+sqlalchemy==2.0.36
+aiosqlite==0.20.0           # async SQLite driver (future use)
+
+# ── Validation & settings ─────────────────────────────────────────────────────
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# ── OpenAI ───────────────────────────────────────────────────────────────────
+openai==1.57.4
+
+# ── File handling ─────────────────────────────────────────────────────────────
+python-multipart==0.0.19    # multipart/form-data (file uploads)
+Pillow==11.0.0              # image validation / processing
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1        # .env file support (local dev)
+httpx==0.28.1               # async HTTP client (used by OpenAI SDK)
