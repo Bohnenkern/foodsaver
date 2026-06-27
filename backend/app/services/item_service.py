@@ -232,17 +232,18 @@ def finalize_item(db: Session, item: models.Item, status: str) -> None:
         db.commit()
         return
 
-    is_critical = False
+    is_near_expiry = False
     if item.expected_expiration_date:
         days_left = (item.expected_expiration_date - date.today()).days
-        is_critical = days_left <= 1
+        is_near_expiry = days_left < 7
 
     if status == "consumed":
         user.total_saved_eur = (user.total_saved_eur or 0.0) + (item.price or 0.0)
-        if is_critical:
+        if is_near_expiry:
             user.items_rescued = (user.items_rescued or 0) + 1
     else:  # wasted
         user.total_wasted_eur = (user.total_wasted_eur or 0.0) + (item.price or 0.0)
+        user.items_wasted = (user.items_wasted or 0) + 1
         user.last_waste_at = datetime.now(timezone.utc)
 
     db.delete(item)
@@ -277,16 +278,20 @@ def consume_partial(db: Session, item_id: int, user_id: str, amount_consumed: fl
 def get_savings_summary(db: Session, user_id: str) -> dict:
     user = db.query(models.User).filter(models.User.user_id == user_id).first()
     if user is None:
-        return {"total_saved_eur": 0.0, "total_wasted_eur": 0.0, "items_rescued": 0, "streak_weeks": 0}
+        return {"total_saved_eur": 0.0, "total_wasted_eur": 0.0, "items_rescued": 0, "items_wasted": 0, "streak_weeks": 0}
 
+    now = datetime.now(timezone.utc)
     if user.last_waste_at is None:
-        streak_weeks = int((datetime.now(timezone.utc) - user.created_at).days / 7)
+        ref = user.created_at.replace(tzinfo=timezone.utc)
+        streak_weeks = int((now - ref).days / 7)
     else:
-        streak_weeks = int((datetime.now(timezone.utc) - user.last_waste_at).days / 7)
+        ref = user.last_waste_at.replace(tzinfo=timezone.utc)
+        streak_weeks = int((now - ref).days / 7)
 
     return {
         "total_saved_eur": user.total_saved_eur or 0.0,
         "total_wasted_eur": user.total_wasted_eur or 0.0,
         "items_rescued": user.items_rescued or 0,
+        "items_wasted": user.items_wasted or 0,
         "streak_weeks": streak_weeks,
     }

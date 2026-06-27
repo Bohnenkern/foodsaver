@@ -32,6 +32,7 @@ class User(Base):
     total_wasted_eur = Column(Float, nullable=False, default=0.0, server_default="0.0")
     last_waste_at = Column(DateTime, nullable=True)
     items_rescued = Column(Integer, nullable=False, default=0, server_default="0")
+    items_wasted = Column(Integer, nullable=False, default=0, server_default="0")
 
     # Cascade delete so items are removed with the user.
     items = relationship("Item", back_populates="owner", cascade="all, delete-orphan")

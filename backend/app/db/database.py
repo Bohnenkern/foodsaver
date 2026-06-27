@@ -6,7 +6,7 @@ SQLAlchemy engine and session management.
 - `init_db` creates all tables on startup.
 """
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session
 from app.core.config import get_settings
 from app.core.logging import get_logger
@@ -44,8 +44,24 @@ def get_db() -> Session:  # type: ignore[override]
 
 def init_db() -> None:
     """Create all tables defined by ORM models. Called once at startup."""
-    # Import models here so SQLAlchemy registers them on Base.metadata
     from app.db import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+
+    # Add columns that may be missing from databases created before they were introduced.
+    new_columns = [
+        "ALTER TABLE users ADD COLUMN total_saved_eur REAL NOT NULL DEFAULT 0.0",
+        "ALTER TABLE users ADD COLUMN total_wasted_eur REAL NOT NULL DEFAULT 0.0",
+        "ALTER TABLE users ADD COLUMN last_waste_at DATETIME",
+        "ALTER TABLE users ADD COLUMN items_rescued INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN items_wasted INTEGER NOT NULL DEFAULT 0",
+    ]
+    with engine.connect() as conn:
+        for stmt in new_columns:
+            try:
+                conn.execute(text(stmt))
+                conn.commit()
+            except Exception:
+                pass  # column already exists
+
     logger.info("Database initialised – all tables ensured.")
