@@ -214,3 +214,28 @@
   color: var(--color-critical);
   border-color: var(--color-critical);
 }
+
+/* ── Mobile ──────────────────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  /* Eingeloggt: nur Avatar-Bild, kein Name */
+  .user-selector__avatar-name,
+  .user-selector__chevron {
+    display: none;
+  }
+
+  .user-selector__avatar {
+    padding: var(--space-1);
+    border-radius: 50%;
+  }
+
+  .user-selector__avatar-img {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Nicht eingeloggt: Google-Button runterskalieren damit er nicht abgeschnitten wird */
+  .user-selector__google-wrapper {
+    transform: scale(0.82);
+    transform-origin: right center;
+  }
+}

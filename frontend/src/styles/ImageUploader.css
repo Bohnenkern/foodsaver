@@ -142,6 +142,25 @@
   animation: spin 0.7s linear infinite;
 }
 
+/* ── Mobile ──────────────────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .image-uploader {
+    padding: var(--space-4);
+  }
+
+  .image-uploader__title {
+    font-size: var(--text-lg);
+  }
+
+  .image-uploader__dropzone {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .image-uploader__dropzone-icon {
+    font-size: 1.75rem;
+  }
+}
+
 /* ── Messages ─────────────────────────────────────────────────────────────────── */
 .image-uploader__error {
   color: var(--color-critical);
