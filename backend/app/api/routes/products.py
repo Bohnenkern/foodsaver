@@ -20,7 +20,7 @@ router = APIRouter(prefix="/products", tags=["products"])
     summary="List products for a user (sorted by expiry date, soonest first)",
 )
 def list_products(
-    user_id: str = Query(..., description="The user_id to fetch products for"),
+    user_id: int = Query(..., description="The numeric user_id to fetch products for"),
     skip: int = Query(0, ge=0),
     limit: int = Query(200, ge=1, le=500),
     db: Session = Depends(get_db),
@@ -43,7 +43,7 @@ def list_products(
 )
 def delete_product(
     product_id: int,
-    user_id: str = Query(..., description="The owner's user_id"),
+    user_id: int = Query(..., description="The owner's user_id"),
     db: Session = Depends(get_db),
 ) -> None:
     deleted = product_service.delete_product(db, product_id=product_id, user_id=user_id)

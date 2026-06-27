@@ -1,5 +1,5 @@
 """
-Product service – business logic for food product management.
+Product service: business logic for food product management.
 
 Responsibilities:
 - Build and send the LLM prompt for image analysis.
@@ -19,7 +19,7 @@ from app.services.llm import call_llm, encode_image_to_base64, LLMError
 
 logger = logging.getLogger(__name__)
 
-# ── Prompts ───────────────────────────────────────────────────────────────────
+# Prompts
 
 SYSTEM_PROMPT = (
     "You are a food expiry date estimator. The user provides an image of groceries "
@@ -36,7 +36,7 @@ For each product return:
 - estimated_expiry_date: ISO date string (YYYY-MM-DD) estimating when the product expires.
   Base your estimate on today's date ({today}) and typical shelf life for that product type.
   If a visible expiry date is shown on the packaging, use that.
-- confidence_score: float 0.0–1.0 indicating how confident you are in the estimate.
+- confidence_score: float 0.0-1.0 indicating how confident you are in the estimate.
 
 Respond ONLY with valid JSON in this exact structure:
 {{
@@ -52,16 +52,16 @@ Respond ONLY with valid JSON in this exact structure:
 """.strip()
 
 
-# ── Analysis ──────────────────────────────────────────────────────────────────
+# Analysis
 
 
 async def analyse_image(
     db: Session,
-    user_id: str,
+    user_id: int,
     image_bytes: bytes,
     image_media_type: str = "image/jpeg",
     image_path: str | None = None,
-) -> list[models.Product]:
+) -> list[models.Item]:
     """
     Analyse an uploaded food image via LLM and persist detected products.
 
@@ -70,12 +70,12 @@ async def analyse_image(
     db            : Active database session.
     user_id       : ID of the user who uploaded the image.
     image_bytes   : Raw bytes of the uploaded image.
-    image_media_type : MIME type (image/jpeg, image/png, …).
+    image_media_type : MIME type (image/jpeg, image/png, etc.).
     image_path    : Optional storage path of the saved image file.
 
     Returns
     -------
-    list[models.Product]
+    list[models.Item]
         Newly created product records, sorted by estimated_expiry_date ASC.
     """
     today = date.today().isoformat()
@@ -99,7 +99,7 @@ async def analyse_image(
     detected_raw = raw.get("products", [])
     logger.info("LLM detected %d products", len(detected_raw))
 
-    products: list[models.Product] = []
+    products: list[models.Item] = []
     for item in detected_raw:
         try:
             parsed = DetectedProduct.model_validate(item)
@@ -107,11 +107,16 @@ async def analyse_image(
             logger.warning("Skipping malformed product entry %s: %s", item, exc)
             continue
 
-        product = models.Product(
+        product = models.Item(
             user_id=user_id,
             name=parsed.name,
             category=parsed.category,
             estimated_expiry_date=parsed.estimated_expiry_date,
+            price=parsed.price,
+            amount=parsed.amount,
+            unit=parsed.unit,
+            status=parsed.status,
+            estimated_calories=parsed.estimated_calories,
             confidence_score=parsed.confidence_score,
             image_path=image_path,
         )
@@ -126,25 +131,25 @@ async def analyse_image(
     return sorted(products, key=lambda p: (p.estimated_expiry_date is None, p.estimated_expiry_date))
 
 
-# ── Retrieval ─────────────────────────────────────────────────────────────────
+# Retrieval
 
 
 def get_products_for_user(
     db: Session,
-    user_id: str,
+    user_id: int,
     skip: int = 0,
     limit: int = 200,
-) -> list[models.Product]:
+) -> list[models.Item]:
     """
     Return all products for a given user, sorted by expiry date ascending
     (soonest expiring first, nulls last).
     """
     return (
-        db.query(models.Product)
-        .filter(models.Product.user_id == user_id)
+        db.query(models.Item)
+        .filter(models.Item.user_id == user_id)
         .order_by(
-            models.Product.estimated_expiry_date.is_(None),
-            models.Product.estimated_expiry_date.asc(),
+            models.Item.estimated_expiry_date.is_(None),
+            models.Item.estimated_expiry_date.asc(),
         )
         .offset(skip)
         .limit(limit)
@@ -158,10 +163,10 @@ def delete_product(db: Session, product_id: int, user_id: str) -> bool:
     Returns True if deleted, False if not found.
     """
     product = (
-        db.query(models.Product)
+        db.query(models.Item)
         .filter(
-            models.Product.id == product_id,
-            models.Product.user_id == user_id,
+            models.Item.id == product_id,
+            models.Item.user_id == user_id,
         )
         .first()
     )
