@@ -219,6 +219,38 @@
   color: var(--color-accent);
 }
 
+/* ── Mobile ─────────────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .product-card {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .product-card__icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.6rem;
+  }
+
+  .product-card__partial {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .product-card__partial-input {
+    width: 100%;
+  }
+
+  .product-card__partial-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .product-card__delete-btn {
+    opacity: 1;
+  }
+}
+
 /* ── Delete button ──────────────────────────────────────────────────────────── */
 .product-card__delete-btn {
   position: absolute;

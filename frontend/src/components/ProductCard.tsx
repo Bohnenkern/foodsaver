@@ -131,8 +131,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete, onConsume,
             <input
               className="product-card__partial-input"
               type="number"
-              min="0.01"
-              step="any"
+              min="1"
+              step="1"
               placeholder={`${product.unit} gegessen`}
               value={partialAmount}
               onChange={(e) => setPartialAmount(e.target.value)}
@@ -140,7 +140,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete, onConsume,
             <button
               className="product-card__partial-btn"
               onClick={() => {
-                const amt = parseFloat(partialAmount);
+                const amt = parseInt(partialAmount);
                 if (amt > 0) { onConsumePartial(product.id, amt); setPartialAmount(''); }
               }}
             >

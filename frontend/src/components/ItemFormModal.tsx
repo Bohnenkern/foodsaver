@@ -99,10 +99,10 @@ const ItemFormModal: React.FC<ItemFormModalProps> = ({ product, onSave, onCancel
           <input
             className="item-form__input"
             type="number"
-            min="0.01"
-            step="any"
+            min="1"
+            step="1"
             value={form.amount}
-            onChange={(e) => set('amount', parseFloat(e.target.value) || 1)}
+            onChange={(e) => set('amount', parseInt(e.target.value) || 1)}
           />
         </label>
 
