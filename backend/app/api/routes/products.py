@@ -1,6 +1,9 @@
 """
-Products router – endpoints to list, create, update, delete, consume and waste items.
-All endpoints require a valid Bearer JWT (see app/api/dependencies.py).
+Products (Items) router – endpoints to list, create, update, delete,
+consume and waste items.
+All endpoints require a valid Bearer JWT. The current user is extracted
+from the token so no user_id query param is needed (and to prevent
+users from accessing other users' data).
 """
 
 import logging
@@ -14,7 +17,7 @@ from app.db.schemas import (
     SavingsSummaryResponse,
 )
 from app.db import models
-from app.services import item_service, user_service
+from app.services import item_service
 from app.api.dependencies import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -24,22 +27,16 @@ router = APIRouter(prefix="/items", tags=["items"])
 @router.get(
     "",
     response_model=list[ItemRead],
-    summary="List items for a user (sorted by expiry date, soonest first)",
+    summary="List items for the authenticated user (sorted by expiry date, soonest first)",
 )
 def list_items(
-    user_id: str = Query(..., description="The user_id (google_sub) to fetch items for"),
     skip: int = Query(0, ge=0),
     limit: int = Query(200, ge=1, le=500),
     db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
 ) -> list[ItemRead]:
-    # Ensure the user exists
-    user = user_service.get_user_by_user_id(db, user_id)
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"User '{user_id}' not found.",
-        )
-    items = item_service.get_items_for_user(db, user_id, skip=skip, limit=limit)
+    """Return all items belonging to the currently authenticated user."""
+    items = item_service.get_items_for_user(db, current_user.user_id, skip=skip, limit=limit)
     return [ItemRead.model_validate(p) for p in items]
 
 
@@ -153,6 +150,7 @@ def delete_item(
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
+    """Delete an item by ID. Only the owning user can delete their own items."""
     deleted = item_service.delete_item(db, item_id=item_id, user_id=current_user.user_id)
     if not deleted:
         raise HTTPException(

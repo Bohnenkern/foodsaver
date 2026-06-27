@@ -38,6 +38,9 @@ WORKDIR /app
 # Copy application source
 COPY app/ ./app/
 
+# Copy the pydantic-ai agent module
+COPY agent/ ./agent/
+
 # Persistent data directory (SQLite DB + uploaded images)
 RUN mkdir -p /data/uploads && chown -R appuser:appgroup /data /app
 

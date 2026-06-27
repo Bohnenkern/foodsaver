@@ -4,7 +4,7 @@ Pydantic schemas for request/response validation and serialisation.
 
 from datetime import date, datetime
 from typing import Any, Literal
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 
 # ── User ─────────────────────────────────────────────────────────────────────
@@ -61,6 +61,12 @@ class ItemRead(ItemBase):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator('status', mode='before')
+    @classmethod
+    def normalize_status(cls, v: object) -> object:
+        """Accept both uppercase ('NEW') and lowercase ('new') status from the DB."""
+        return v.lower() if isinstance(v, str) else v
 
 
 # ── LLM Analysis ─────────────────────────────────────────────────────────────

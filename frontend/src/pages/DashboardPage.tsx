@@ -10,6 +10,7 @@ import ProductList from '../components/ProductList';
 import FloatingActionMenu from '../components/FloatingActionMenu';
 import Modal from '../components/Modal';
 import CameraView from '../components/CameraView';
+import ChatModal from '../components/ChatModal';
 import SavingsScore from '../components/SavingsScore';
 import ItemFormModal from '../components/ItemFormModal';
 import type { Product, ItemCreateManual, SavingsSummary } from '../types';
@@ -25,6 +26,7 @@ const DashboardPage: React.FC = () => {
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | undefined>(undefined);
   const [savingsSummary, setSavingsSummary] = useState<SavingsSummary | null>(null);
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const fetchSavingsSummary = useCallback(async () => {
     try {
@@ -171,6 +173,24 @@ const DashboardPage: React.FC = () => {
           onCancel={handleFormClose}
         />
       </Modal>
+
+      {/* Chat Button – separate fixed circle below the FAB */}
+      <button
+        className="chat-fab"
+        onClick={() => setIsChatOpen((v) => !v)}
+        aria-label="Chat öffnen"
+        title="KI-Assistent"
+      >
+        💬
+      </button>
+
+      {/* Chat Modal – anchored bottom-right above the chat button */}
+      {isChatOpen && (
+        <ChatModal
+          onClose={() => setIsChatOpen(false)}
+          onAgentActionCompleted={fetchProducts}
+        />
+      )}
     </div>
   );
 };
