@@ -1,10 +1,5 @@
 """
 Pydantic schemas for request/response validation and serialisation.
-
-Naming convention:
-  <Model>Base   – shared fields
-  <Model>Create – fields required for creation (input)
-  <Model>Read   – fields returned to the client (output, includes DB-generated fields)
 """
 
 from datetime import date, datetime
@@ -12,18 +7,18 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, ConfigDict
 
 
-# ── User ─────────────────────────────────────────────────────────────────────
+class UserCreate(BaseModel):
+    display_name: str | None = Field(None, max_length=256)
+    email: str | None = Field(None, max_length=256)
+    password: str | None = Field(None, max_length=256)
+    google_sub: str | None = Field(None, max_length=256)
 
 
-class UserBase(BaseModel):
-    user_id: str = Field(..., description="Internal user identifier (= google_sub)")
-    email: str
+class UserRead(BaseModel):
+    user_id: int
     display_name: str | None = None
-    avatar_url: str | None = None
-
-
-class UserRead(UserBase):
-    id: int
+    email: str | None = None
+    google_sub: str | None = None
     created_at: datetime
     last_login_at: datetime
 
@@ -58,10 +53,7 @@ class TokenResponse(BaseModel):
     user: UserRead
 
 
-# ── Product ──────────────────────────────────────────────────────────────────
-
-
-class ProductBase(BaseModel):
+class ItemBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=256)
     category: str | None = None
     expected_expiration_date: date | None = None
@@ -70,18 +62,11 @@ class ProductBase(BaseModel):
     status: Literal["new", "opened", "cooked", "wasted"] = "new"
     estimated_calories: int
     price: float | None = None
-    confidence_score: float | None = Field(None, ge=0.0, le=1.0)
 
 
-class ProductCreate(ProductBase):
-    user_id: str
-    image_path: str | None = None
-
-
-class ProductRead(ProductBase):
+class ItemRead(ItemBase):
     id: int
-    user_id: str
-    image_path: str | None
+    user_id: int
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -90,27 +75,25 @@ class ProductRead(ProductBase):
 # ── LLM Analysis ─────────────────────────────────────────────────────────────
 
 
-class DetectedProduct(BaseModel):
-    """Single product as returned by the LLM."""
-    name: str = Field(..., description="Name of the detected product")
-    category: str | None = Field(None, description="Category of the product, e.g. Dairy, Produce, Meat")
-    expected_expiration_date: date | None = Field(None, description="Expected expiration date in YYYY-MM-DD format based on visual state and product type")
-    amount: float = Field(..., description="Estimated amount or quantity of the product")
-    unit: Literal["ml", "g", "pcs"] = Field(..., description="Unit of measurement. Use 'pcs' for piece/count, 'ml' for liquids, 'g' for solids.")
-    status: Literal["new", "opened", "cooked", "wasted"] = Field("new", description="Always set to 'new' for freshly scanned groceries")
-    estimated_calories: int = Field(..., description="Estimated total calories based on product type and amount")
-    price: float | None = Field(None, description="Estimated realistic price in EUR. Make a best guess.")
-    confidence_score: float | None = Field(None, ge=0.0, le=1.0, description="Confidence score from 0.0 to 1.0 of the overall prediction")
+class DetectedItem(BaseModel):
+    """Single Item as returned by the LLM."""
+
+    name: str
+    category: str | None = None
+    estimated_expiry_date: date | None = None
+    price: float | None = None
+    amount: float = Field(1.0, gt=0)
+    unit: str = "pcs"
+    status: str = "NEW"
+    estimated_calories: int = Field(0, ge=0)
+    confidence_score: float | None = Field(None, ge=0.0, le=1.0)
 
 
 class ImageAnalysisResponse(BaseModel):
     """Response returned by the image analysis endpoint."""
-    products: list[ProductRead]
+    items: list[ItemRead]
     raw_llm_response: dict[str, Any] | None = None
     message: str = "Analysis complete"
-
-
-# ── Generic ──────────────────────────────────────────────────────────────────
 
 
 class HealthResponse(BaseModel):
