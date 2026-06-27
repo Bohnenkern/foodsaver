@@ -7,8 +7,10 @@ Tables:
 """
 
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Float, Date, DateTime, ForeignKey, Text
+
+from sqlalchemy import Column, Date, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
+
 from app.db.database import Base
 
 
@@ -27,9 +29,7 @@ class User(Base):
     last_login_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Cascade delete so items are removed with the user.
-    items = relationship(
-        "Item", back_populates="owner", cascade="all, delete-orphan"
-    )
+    items = relationship("Item", back_populates="owner", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<User email={self.email!r} google_sub={self.google_sub!r}>"
@@ -55,11 +55,13 @@ class Item(Base):
     category = Column(String(128), nullable=True)
     expected_expiration_date = Column(Date, nullable=True)
     amount = Column(Float, nullable=False, default=1.0)
-    unit = Column(String(32), nullable=False, default="pcs")    # ml | g | pcs
-    status = Column(String(32), nullable=False, default="new")  # new | opened | cooked | wasted
+    unit = Column(String(32), nullable=False, default="pcs")  # ml | g | pcs
+    status = Column(
+        String(32), nullable=False, default="NEW"
+    )  # NEW | OPENED | COOKED | WASTED
     estimated_calories = Column(Integer, nullable=False, default=0)
     price = Column(Float, nullable=True)
-    confidence_score = Column(Float, nullable=True)             # 0.0 – 1.0
+    confidence_score = Column(Float, nullable=True)  # 0.0 – 1.0
 
     # Source image
     image_path = Column(String(512), nullable=True)

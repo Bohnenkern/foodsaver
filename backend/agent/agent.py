@@ -206,7 +206,7 @@ def handle_cooked_dish(
         expected_expiration_date=new_expiration_date,
         estimated_calories=total_calories,
         price=0.0,  # Cost already counted in the raw ingredients
-        status="cooked",
+        status="COOKED",
     )
     return ctx.deps.process_cooked_meal(
         new_dish=new_dish, ingredient_ids=ingredient_ids
@@ -245,4 +245,4 @@ async def run_natural_language_pipeline(
         deps=db_client,
         message_history=conversation_history or [],
     )
-    return result.output
+    return result.output, result.all_messages()

@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { sendAgentCommand } from '../api/agentApi';
-import '../styles/ChatModal.css';
+import React, { useState, useRef, useEffect } from "react";
+import { sendAgentCommand } from "../api/agentApi";
+import "../styles/ChatModal.css";
 
 interface Message {
   id: number;
-  role: 'user' | 'agent';
+  role: "user" | "agent";
   text: string;
 }
 
@@ -13,23 +13,27 @@ interface ChatModalProps {
   onAgentActionCompleted: () => void; // called after agent modifies inventory → triggers list reload
 }
 
-const ChatModal: React.FC<ChatModalProps> = ({ onClose, onAgentActionCompleted }) => {
+const ChatModal: React.FC<ChatModalProps> = ({
+  onClose,
+  onAgentActionCompleted,
+}) => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 0,
-      role: 'agent',
-      text: 'Hallo! 👋 Ich bin dein FoodSaver-Assistent. Sag mir z.B. "Ich habe 500g Joghurt und 1L Milch gekauft" oder "Markiere den Käse als geöffnet".',
+      role: "agent",
+      text: 'Servus! 👋 Ich bin dein FoodSaver-Assistent. Sag mir z.B. "Ich habe 500g Joghurt und 1L Milch gekauft" oder "Markiere den Käse als geöffnet".',
     },
   ]);
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [conversationHistory, setConversationHistory] = useState<unknown[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   let nextId = useRef(1);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   // Focus input on open
@@ -41,27 +45,30 @@ const ChatModal: React.FC<ChatModalProps> = ({ onClose, onAgentActionCompleted }
     const text = inputValue.trim();
     if (!text || isLoading) return;
 
-    const userMsg: Message = { id: nextId.current++, role: 'user', text };
+    const userMsg: Message = { id: nextId.current++, role: "user", text };
     setMessages((prev) => [...prev, userMsg]);
-    setInputValue('');
+    setInputValue("");
     setIsLoading(true);
 
     try {
       // Send command to the pydantic-ai agent via POST /api/agent/command
-      const response = await sendAgentCommand(text);
+      const { response, conversationHistory: newHistory } =
+        await sendAgentCommand(text, conversationHistory);
+      setConversationHistory(newHistory);
 
       setMessages((prev) => [
         ...prev,
-        { id: nextId.current++, role: 'agent', text: response },
+        { id: nextId.current++, role: "agent", text: response },
       ]);
 
       // Reload the product list since the agent may have modified the inventory
       onAgentActionCompleted();
     } catch (err) {
-      const errText = err instanceof Error ? err.message : 'Ein Fehler ist aufgetreten.';
+      const errText =
+        err instanceof Error ? err.message : "Ein Fehler ist aufgetreten.";
       setMessages((prev) => [
         ...prev,
-        { id: nextId.current++, role: 'agent', text: `❌ Fehler: ${errText}` },
+        { id: nextId.current++, role: "agent", text: `❌ Fehler: ${errText}` },
       ]);
     } finally {
       setIsLoading(false);
@@ -70,25 +77,39 @@ const ChatModal: React.FC<ChatModalProps> = ({ onClose, onAgentActionCompleted }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
   };
 
   return (
-    <div className="chat-modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="FoodSaver Chat">
+    <div
+      className="chat-modal-overlay"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="FoodSaver Chat"
+    >
       <div className="chat-modal" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="chat-modal__header">
           <div className="chat-modal__header-title">
-            <span className="chat-modal__header-icon">🤖</span>
+            <span className="chat-modal__header-icon">🥦</span>
             <div>
               <h2 className="chat-modal__title">FoodSaver Assistent</h2>
-              <p className="chat-modal__subtitle">Sag mir was du gekauft hast oder verwalte deinen Vorrat</p>
+              <p className="chat-modal__subtitle">
+                Sag mir was du gekauft hast oder verwalte deinen Vorrat
+              </p>
             </div>
           </div>
-          <button className="chat-modal__close" onClick={onClose} aria-label="Chat schließen">✕</button>
+          <button
+            className="chat-modal__close"
+            onClick={onClose}
+            aria-label="Chat schließen"
+          >
+            ✕
+          </button>
         </div>
 
         {/* Messages */}
@@ -98,17 +119,19 @@ const ChatModal: React.FC<ChatModalProps> = ({ onClose, onAgentActionCompleted }
               key={msg.id}
               className={`chat-modal__message chat-modal__message--${msg.role}`}
             >
-              {msg.role === 'agent' && (
-                <div className="chat-modal__avatar">🤖</div>
+              {msg.role === "agent" && (
+                <div className="chat-modal__avatar">🥦</div>
               )}
               <div className="chat-modal__bubble">{msg.text}</div>
             </div>
           ))}
           {isLoading && (
             <div className="chat-modal__message chat-modal__message--agent">
-              <div className="chat-modal__avatar">🤖</div>
+              <div className="chat-modal__avatar">🥦</div>
               <div className="chat-modal__bubble chat-modal__bubble--loading">
-                <span></span><span></span><span></span>
+                <span></span>
+                <span></span>
+                <span></span>
               </div>
             </div>
           )}
@@ -136,7 +159,9 @@ const ChatModal: React.FC<ChatModalProps> = ({ onClose, onAgentActionCompleted }
             ➤
           </button>
         </div>
-        <p className="chat-modal__hint">Enter zum Senden · Shift+Enter für Zeilenumbruch</p>
+        <p className="chat-modal__hint">
+          Enter zum Senden · Shift+Enter für Zeilenumbruch
+        </p>
       </div>
     </div>
   );

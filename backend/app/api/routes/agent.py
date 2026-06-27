@@ -1,13 +1,8 @@
 """
 Agent router – natural language command endpoint.
 
-The agent interprets free-text commands and executes the appropriate
-inventory operations (add, modify status, remove, log cooked meal).
-
-Conversation history is currently stateless (Option A): each request
-is self-contained. To upgrade to client-owned history (Option B), add
-a `conversation_history: list = []` field to AgentCommandRequest and
-pass it through to run_natural_language_pipeline.
+Conversation history is owned by the client and passed in with each request.
+The backend is stateless – history resets automatically when the chat window closes.
 """
 
 import logging
@@ -30,11 +25,18 @@ class AgentCommandRequest(BaseModel):
     command: str = Field(
         ..., min_length=1, description="Natural language command from the user."
     )
+    conversation_history: list = Field(
+        default_factory=list, description="Prior messages for multi-turn context."
+    )
 
 
 class AgentCommandResponse(BaseModel):
     response: str = Field(
         ..., description="Human-friendly confirmation of what the agent did."
+    )
+    conversation_history: list = Field(
+        default_factory=list,
+        description="Updated history to be passed back on the next turn.",
     )
 
 
@@ -60,9 +62,10 @@ async def agent_command(
     adapter = SQLiteDatabaseAdapter(db=db, user_id=current_user.user_id)
 
     try:
-        response = await run_natural_language_pipeline(
+        response, new_history = await run_natural_language_pipeline(
             user_command=body.command,
             db_client=adapter,
+            conversation_history=body.conversation_history,
         )
     except Exception as exc:
         logger.exception("Agent pipeline failed for user_id=%s", current_user.user_id)
@@ -71,4 +74,4 @@ async def agent_command(
             detail="The agent encountered an error processing your command.",
         ) from exc
 
-    return AgentCommandResponse(response=response)
+    return AgentCommandResponse(response=response, conversation_history=new_history)
