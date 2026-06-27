@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:////data/foodsaver.db"
 
     # ── Auth ─────────────────────────────────────────────────────────────────
-    SECRET_KEY: str
+    JWT_SECRET_KEY: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # ── CORS ─────────────────────────────────────────────────────────────────
