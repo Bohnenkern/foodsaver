@@ -9,6 +9,7 @@ import ProductList from '../components/ProductList';
 import FloatingActionMenu from '../components/FloatingActionMenu';
 import Modal from '../components/Modal';
 import CameraView from '../components/CameraView';
+import ChatModal from '../components/ChatModal';
 import SavingsScore from '../components/SavingsScore';
 import type { Product } from '../types';
 import '../styles/DashboardPage.css';
@@ -19,6 +20,7 @@ const DashboardPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [isCameraModalOpen, setIsCameraModalOpen] = React.useState(false);
   const [cameraFile, setCameraFile] = React.useState<File | null>(null);
+  const [isChatOpen, setIsChatOpen] = React.useState(false);
 
   useEffect(() => {
     if (user) {
@@ -115,6 +117,24 @@ const DashboardPage: React.FC = () => {
           />
         )}
       </Modal>
+
+      {/* Chat Button – separate fixed circle below the FAB */}
+      <button
+        className="chat-fab"
+        onClick={() => setIsChatOpen((v) => !v)}
+        aria-label="Chat öffnen"
+        title="KI-Assistent"
+      >
+        💬
+      </button>
+
+      {/* Chat Modal – anchored bottom-right above the chat button */}
+      {isChatOpen && (
+        <ChatModal
+          onClose={() => setIsChatOpen(false)}
+          onAgentActionCompleted={fetchProducts}
+        />
+      )}
     </div>
   );
 };

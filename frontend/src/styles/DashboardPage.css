@@ -93,3 +93,28 @@
   color: var(--color-critical);
   font-size: var(--text-sm);
 }
+
+/* ── Chat FAB – separate fixed circle below the + FAB ───────────────────── */
+.chat-fab {
+  position: fixed;
+  bottom: 6.5rem; /* sits directly below the + FAB (which is at 2rem bottom + 60px height ≈ 5.75rem) */
+  right: 2rem;
+  z-index: 1000;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+}
+
+.chat-fab:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}

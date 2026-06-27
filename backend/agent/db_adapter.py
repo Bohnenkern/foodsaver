@@ -65,7 +65,7 @@ class SQLiteDatabaseAdapter:
                 user_id=self._user_id,
                 name=item.name,
                 category=item.category,
-                estimated_expiry_date=self._parse_date(item.expected_expiration_date),
+                expected_expiration_date=self._parse_date(item.expected_expiration_date),
                 amount=item.amount,
                 unit=item.unit,
                 status=item.status,
@@ -90,8 +90,8 @@ class SQLiteDatabaseAdapter:
                 models.Item.name.ilike(f"%{query}%"),
             )
             .order_by(
-                models.Item.estimated_expiry_date.is_(None),
-                models.Item.estimated_expiry_date.asc(),
+                models.Item.expected_expiration_date.is_(None),
+                models.Item.expected_expiration_date.asc(),
             )
             .all()
         )
@@ -104,8 +104,8 @@ class SQLiteDatabaseAdapter:
                 "status": p.status,
                 "amount": p.amount,
                 "unit": p.unit,
-                "estimated_expiry_date": str(p.estimated_expiry_date)
-                if p.estimated_expiry_date
+                "expected_expiration_date": str(p.expected_expiration_date)
+                if p.expected_expiration_date
                 else None,
             }
             for p in results
@@ -189,7 +189,7 @@ class SQLiteDatabaseAdapter:
             user_id=self._user_id,
             name=new_dish.name,
             category=new_dish.category,
-            estimated_expiry_date=self._parse_date(new_dish.expected_expiration_date),
+            expected_expiration_date=self._parse_date(new_dish.expected_expiration_date),
             amount=new_dish.amount,
             unit=new_dish.unit,
             status="COOKED",
