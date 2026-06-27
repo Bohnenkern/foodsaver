@@ -11,6 +11,7 @@ build/
 venv/
 *.env
 !.env.example
+AGENT_STATUS.md
 
 # ── Node / Frontend ───────────────────────────────────────────────────────────
 node_modules/
