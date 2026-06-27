@@ -22,24 +22,25 @@ logger = logging.getLogger(__name__)
 # ── Prompts ───────────────────────────────────────────────────────────────────
 
 SYSTEM_PROMPT = (
-    "You are a food expiry date estimator. The user provides an image of groceries "
-    "or food products. Your job is to identify each product and estimate its expiry "
-    "date based on the product type and common knowledge about shelf life."
+    "You are an intelligent grocery assistant. The user provides an image of groceries, "
+    "food products, OR a store receipt (Kassenzettel). Your job is to identify each product "
+    "and estimate its expiry date based on the product type and common knowledge about shelf life."
 )
 
 ANALYSIS_PROMPT = """
-Analyse the image and identify all food products visible.
+Analyse the image. It can be a photo of physical food products OR a store receipt (Kassenzettel).
+Identify all food products. If it is a receipt, extract the exact product names, prices, and weights/amounts printed on it.
 
 For each product return:
-- name: product name (string)
+- name: product name (string). Make receipt abbreviations readable if possible.
 - category: food category, e.g. "Dairy", "Vegetables", "Meat", "Bakery", "Canned goods" (string or null)
 - expected_expiration_date: ISO date string (YYYY-MM-DD) estimating when the product expires.
   Base your estimate on today's date ({today}) and typical shelf life for that product type.
   If a visible expiry date is shown on the packaging, use that.
-- amount: estimated quantity (float)
-- unit: unit of measurement, must be exactly "ml", "g", or "pcs" (string)
+- amount: estimated or read quantity (float). E.g., if a receipt says 500g, use 500.0.
+- unit: unit of measurement, must be exactly "ml", "g", or "pcs" (string).
 - estimated_calories: estimated total calories for the given amount (integer)
-- price: estimated realistic price in EUR based on the product and amount (float or null)
+- price: realistic price in EUR (float or null). If it is a receipt, use the exact printed price!
 - confidence_score: float 0.0–1.0 indicating how confident you are in the estimate.
 
 Respond ONLY with valid JSON in this exact structure:
