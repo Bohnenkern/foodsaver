@@ -2,6 +2,7 @@ import React from 'react';
 import { useUser } from '../context/UserContext';
 import { useAppContext } from '../context/AppContext';
 import SavingsScore from '../components/SavingsScore';
+import Leaderboard from '../components/Leaderboard';
 import '../styles/DashboardPage.css';
 
 const DashboardPage: React.FC = () => {
@@ -43,8 +44,13 @@ const DashboardPage: React.FC = () => {
           {error}
         </div>
       )}
+
       <section className="dashboard__score-section">
         <SavingsScore products={products} savingsSummary={savingsSummary} />
+      </section>
+
+      <section className="dashboard__leaderboard-section">
+        <Leaderboard />
       </section>
     </div>
   );

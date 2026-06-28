@@ -146,3 +146,17 @@ class HealthResponse(BaseModel):
 
 class ErrorResponse(BaseModel):
     detail: str
+
+
+# ── Leaderboard ───────────────────────────────────────────────────────────────
+
+class LeaderboardEntry(BaseModel):
+    """One row in the public leaderboard."""
+    rank: int
+    user_id: str
+    display_name: str | None = None
+    avatar_url: str | None = None
+    total_saved_eur: float
+    items_rescued: int
+
+    model_config = ConfigDict(from_attributes=True)

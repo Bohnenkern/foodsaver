@@ -66,3 +66,13 @@ export interface ConsumePartialResponse {
   finalized: boolean;
   item: Product | null;
 }
+
+export interface LeaderboardEntry {
+  rank: number;
+  user_id: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  total_saved_eur: number;
+  items_rescued: number;
+}
+
