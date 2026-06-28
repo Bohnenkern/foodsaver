@@ -188,7 +188,7 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
         <div className="savings-score__card savings-score__card--blue">
           <MetricIllustration type="co2" positive />
           <span className="savings-score__card-value">
-            {savingsSummary ? `${savingsSummary.streak_weeks}w` : '–'}
+            {savingsSummary ? `${savingsSummary.streak_days}w` : '–'}
           </span>
           <span className="savings-score__card-label">Streak ohne Waste</span>
           <span className="savings-score__card-sub">Wochen</span>

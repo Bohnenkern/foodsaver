@@ -1,0 +1,146 @@
+/* ── Bottom Navigation Bar ───────────────────────────────────────────────────── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 500;
+  overflow: visible;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ── Tabs ────────────────────────────────────────────────────────────────────── */
+.bottom-nav__tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: var(--space-2) 0;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.bottom-nav__tab--active {
+  color: var(--color-primary);
+}
+
+.bottom-nav__tab-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.bottom-nav__tab-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ── Center FAB area ─────────────────────────────────────────────────────────── */
+.bottom-nav__center {
+  flex: 0 0 80px;
+  position: relative;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── FAB button ──────────────────────────────────────────────────────────────── */
+.bottom-nav__fab {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #000;
+  border: none;
+  font-size: 2.2rem;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(74, 222, 128, 0.45);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              background 0.2s ease,
+              box-shadow 0.2s ease;
+  z-index: 10;
+}
+
+.bottom-nav__fab--open {
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-border);
+}
+
+/* ── Fan items ───────────────────────────────────────────────────────────────── */
+.bottom-nav__fan-item {
+  position: absolute;
+  left: 50%;
+  bottom: 12px; /* same anchor as FAB center-bottom */
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              opacity 0.2s ease;
+  z-index: 9;
+}
+
+.bottom-nav__fan-item--open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bottom-nav__fan-item:hover {
+  background: var(--color-bg-alt);
+  border-color: var(--color-primary);
+}
+
+.bottom-nav__fan-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.bottom-nav__fan-label {
+  font-size: 0.48rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+/* ── Backdrop ────────────────────────────────────────────────────────────────── */
+.bottom-nav__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 499;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+}
