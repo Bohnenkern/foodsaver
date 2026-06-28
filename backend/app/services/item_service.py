@@ -283,9 +283,10 @@ def get_savings_summary(db: Session, user_id: str) -> dict:
     now = datetime.now(timezone.utc)
     if user.last_waste_at is None:
         ref = user.created_at.replace(tzinfo=timezone.utc)
+        streak_days = int((now - ref).days)
     else:
         ref = user.last_waste_at.replace(tzinfo=timezone.utc)
-    streak_days = (now - ref).days
+        streak_days = int((now - ref).days)
 
     return {
         "total_saved_eur": user.total_saved_eur or 0.0,
