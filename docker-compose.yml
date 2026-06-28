@@ -1,19 +1,17 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# docker-compose.yml – FoodSaver development & production stack
+# docker-compose.yml – FoodSaver production stack
 #
 # Services:
-#   backend   – FastAPI / Uvicorn on port 8000
-#   frontend  – React / Nginx on port 80
+#   backend   – FastAPI / Uvicorn (internal only, port NOT exposed)
+#   frontend  – React / Nginx on port 80 (proxies /api/ to backend)
 #
 # Volumes:
 #   foodsaver_data – SQLite DB + uploaded images (persisted across restarts)
 #
-# Usage:
-#   cp .env.example .env   # fill in OPENAI_API_KEY
-#   docker-compose up --build
+# Deployment (Coolify / any Docker host):
+#   1. Set all env vars in your host's environment or Coolify dashboard
+#   2. docker-compose up --build -d
 # ─────────────────────────────────────────────────────────────────────────────
-
-version: '3.9'
 
 services:
   # ── Backend ────────────────────────────────────────────────────────────────
@@ -24,13 +22,15 @@ services:
     container_name: foodsaver_backend
     restart: unless-stopped
     env_file:
-      - .env                     # root-level .env file
+      - .env
     environment:
       DATABASE_URL: sqlite:////data/foodsaver.db
     volumes:
-      - foodsaver_data:/data     # persist SQLite DB and uploaded images
-    ports:
-      - "8000:8000"              # expose for local dev / direct access
+      - foodsaver_data:/data
+    # Port NOT exposed to the host – nginx proxies /api/* internally.
+    # Uncomment only if you need direct backend access for debugging:
+    # ports:
+    #   - "8000:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
@@ -44,9 +44,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        # The browser makes direct API calls to the backend.
-        # On a server: replace with your actual backend URL/domain.
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        # Empty = use relative paths (/api/...) → nginx proxies to backend.
+        # Do NOT set this to http://localhost:8000 in production!
+        VITE_API_URL: ${VITE_API_URL:-}
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
     container_name: foodsaver_frontend
     restart: unless-stopped

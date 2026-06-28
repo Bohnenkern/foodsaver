@@ -245,23 +245,19 @@
     width: 100%;
     text-align: center;
   }
-
-  .product-card__delete-btn {
-    opacity: 1;
-  }
 }
 
 /* ── Delete button ──────────────────────────────────────────────────────────── */
 .product-card__delete-btn {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+  flex-shrink: 0;
+  align-self: flex-start;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   font-size: 1rem;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  opacity: 0.35;
+  transition: opacity var(--transition-fast), transform var(--transition-fast),
+              background var(--transition-fast), border-color var(--transition-fast);
   line-height: 1;
   padding: var(--space-1);
   border-radius: var(--radius-sm);
@@ -270,4 +266,5 @@
 .product-card__delete-btn:hover {
   transform: scale(1.2);
   background: var(--color-critical-bg);
+  border-color: rgba(248,113,113,0.3);
 }

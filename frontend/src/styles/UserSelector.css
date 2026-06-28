@@ -235,7 +235,6 @@
 
   /* Nicht eingeloggt: Google-Button runterskalieren damit er nicht abgeschnitten wird */
   .user-selector__google-wrapper {
-    transform: scale(0.82);
-    transform-origin: right center;
+    zoom: 0.75;
   }
 }
