@@ -1,32 +1,32 @@
-/* ImageUploader.css */
+/* ImageUploader – light */
 .image-uploader {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: var(--space-8);
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  animation: fadeInUp 0.4s ease both;
+  animation: fadeIn 0.3s ease both;
 }
 
 .image-uploader__title {
-  font-size: var(--text-2xl);
-  font-weight: 700;
+  font-size: var(--text-xl);
+  font-weight: 600;
   color: var(--color-text);
 }
 
 .image-uploader__subtitle {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-  margin-top: calc(var(--space-1) * -1);
+  margin-top: -var(--space-2);
 }
 
 /* ── Drop zone ──────────────────────────────────────────────────────────────── */
 .image-uploader__dropzone {
   border: 2px dashed var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-10) var(--space-8);
+  padding: var(--space-8) var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,30 +37,25 @@
   background: var(--color-surface-2);
   text-align: center;
 }
-
 .image-uploader__dropzone:hover,
 .image-uploader__dropzone--active {
   border-color: var(--color-primary);
-  background: var(--color-primary-glow);
-  box-shadow: var(--shadow-glow-green);
+  background: var(--color-primary-bg);
 }
 
 .image-uploader__dropzone-icon {
-  font-size: 2.5rem;
+  font-size: 2rem;
   transition: transform var(--transition-normal);
 }
 .image-uploader__dropzone:hover .image-uploader__dropzone-icon {
-  transform: scale(1.15);
+  transform: scale(1.1);
 }
 
 .image-uploader__dropzone-text {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
-.image-uploader__dropzone-text strong {
-  color: var(--color-primary);
-}
-
+.image-uploader__dropzone-text strong { color: var(--color-primary); }
 .image-uploader__dropzone-hint {
   font-size: var(--text-xs);
   color: var(--color-text-faint);
@@ -76,12 +71,12 @@
 
 .image-uploader__preview-img {
   max-width: 100%;
-  max-height: 320px;
+  max-height: 280px;
   border-radius: var(--radius-lg);
   object-fit: contain;
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-md);
-  animation: fadeInUp 0.3s ease;
+  box-shadow: var(--shadow-sm);
+  animation: fadeIn 0.25s ease;
 }
 
 .image-uploader__preview-actions {
@@ -96,34 +91,31 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-6);
+  padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 600;
   font-family: var(--font-sans);
   cursor: pointer;
   transition: all var(--transition-fast);
-  border: none;
+  border: 1px solid transparent;
 }
 
 .image-uploader__btn--primary {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #22c55e 100%);
-  color: #000;
-  box-shadow: 0 4px 16px rgba(74, 222, 128, 0.3);
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
 }
 .image-uploader__btn--primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(74, 222, 128, 0.45);
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
 }
-.image-uploader__btn--primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+.image-uploader__btn--primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .image-uploader__btn--secondary {
-  background: var(--color-surface-2);
+  background: transparent;
   color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
+  border-color: var(--color-border);
 }
 .image-uploader__btn--secondary:hover:not(:disabled) {
   border-color: var(--color-critical);
@@ -131,51 +123,39 @@
 }
 .image-uploader__btn--secondary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* ── Spinner ─────────────────────────────────────────────────────────────────── */
+/* ── Spinner ────────────────────────────────────────────────────────────────── */
 .image-uploader__spinner {
   display: inline-block;
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(0,0,0,0.3);
-  border-top-color: #000;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
 
-/* ── Mobile ──────────────────────────────────────────────────────────────────── */
-@media (max-width: 540px) {
-  .image-uploader {
-    padding: var(--space-4);
-  }
-
-  .image-uploader__title {
-    font-size: var(--text-lg);
-  }
-
-  .image-uploader__dropzone {
-    padding: var(--space-6) var(--space-4);
-  }
-
-  .image-uploader__dropzone-icon {
-    font-size: 1.75rem;
-  }
-}
-
-/* ── Messages ─────────────────────────────────────────────────────────────────── */
+/* ── Messages ───────────────────────────────────────────────────────────────── */
 .image-uploader__error {
   color: var(--color-critical);
   background: var(--color-critical-bg);
-  border: 1px solid rgba(248, 113, 113, 0.3);
+  border: 1px solid rgba(184,64,64,0.2);
   border-radius: var(--radius-sm);
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-sm);
 }
 
 .image-uploader__success {
-  color: var(--color-primary);
+  color: var(--color-ok);
   background: var(--color-ok-bg);
-  border: 1px solid rgba(74, 222, 128, 0.3);
+  border: 1px solid rgba(74,107,32,0.2);
   border-radius: var(--radius-sm);
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-sm);
+}
+
+/* ── Mobile ─────────────────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .image-uploader { padding: var(--space-4); }
+  .image-uploader__title { font-size: var(--text-lg); }
+  .image-uploader__dropzone { padding: var(--space-6) var(--space-4); }
 }

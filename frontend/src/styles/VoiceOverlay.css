@@ -1,4 +1,5 @@
-/* ── Voice Overlay ───────────────────────────────────────────────────────── */
+/* VoiceOverlay – adapted for light theme (broccoli animations kept) */
+
 .voice-overlay {
   position: absolute;
   inset: 0;
@@ -8,62 +9,58 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
+  gap: var(--space-5);
   border-radius: inherit;
-  padding: 1.5rem;
+  padding: var(--space-6);
 }
 
-/* ── Close ───────────────────────────────────────────────────────────────── */
+/* ── Close ──────────────────────────────────────────────────────────────────── */
 .voice-overlay__close {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: var(--color-bg-alt);
+  top: var(--space-4);
+  right: var(--space-4);
+  background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  color: var(--color-text);
-  width: 30px;
-  height: 30px;
+  color: var(--color-text-muted);
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   cursor: pointer;
   font-size: 0.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: color var(--transition-fast);
 }
-.voice-overlay__close:hover { background: var(--color-bg); }
+.voice-overlay__close:hover { color: var(--color-critical); }
 
-/* ── Broccoli ────────────────────────────────────────────────────────────── */
+/* ── Broccoli ───────────────────────────────────────────────────────────────── */
 .voice-overlay__broccoli {
   font-size: 5rem;
   line-height: 1;
   user-select: none;
   transition: transform 0.2s;
-  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.2));
 }
 
-/* Vibrates rhythmically while TTS is playing */
 .voice-overlay__broccoli--speaking {
   animation: broccoliSpeak 0.35s ease-in-out infinite alternate;
 }
 
-/* Pulses gently while listening to mic */
 .voice-overlay__broccoli--listening {
   animation: broccoliListen 0.9s ease-in-out infinite;
 }
 
-/* ── Status text ─────────────────────────────────────────────────────────── */
+/* ── Status text ────────────────────────────────────────────────────────────── */
 .voice-overlay__status {
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   text-align: center;
-  max-width: 260px;
-  margin: 0;
+  max-width: 240px;
   min-height: 2.4em;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-/* ── Sound-wave bars ─────────────────────────────────────────────────────── */
+/* ── Sound-wave bars ────────────────────────────────────────────────────────── */
 .voice-overlay__wave {
   display: flex;
   align-items: flex-end;
@@ -75,43 +72,37 @@
   display: block;
   width: 5px;
   border-radius: 3px;
-  background: linear-gradient(
-    to top,
-    var(--color-primary, #a3e635),
-    var(--color-accent, #86efac)
-  );
+  background: var(--color-primary);
   animation: soundBar 0.8s ease-in-out infinite alternate;
 }
 
-/* Stagger bar heights via JS animationDelay */
 .voice-overlay__bar:nth-child(1) { height: 40%; }
 .voice-overlay__bar:nth-child(2) { height: 70%; }
 .voice-overlay__bar:nth-child(3) { height: 100%; }
 .voice-overlay__bar:nth-child(4) { height: 70%; }
 .voice-overlay__bar:nth-child(5) { height: 40%; }
 
-/* ── Mic button ──────────────────────────────────────────────────────────── */
+/* ── Mic button ─────────────────────────────────────────────────────────────── */
 .voice-overlay__mic {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary, #a3e635) 0%, var(--color-accent, #4ade80) 100%);
+  background: var(--color-primary);
   border: none;
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 20px rgba(163, 230, 53, 0.35);
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  color: #fff;
 }
 .voice-overlay__mic:hover:not(.voice-overlay__mic--disabled) {
-  transform: scale(1.1);
-  box-shadow: 0 6px 28px rgba(163, 230, 53, 0.5);
+  transform: scale(1.08);
 }
 .voice-overlay__mic--active {
-  background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
-  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+  background: var(--color-critical);
   animation: micPulse 1s ease-in-out infinite;
 }
 .voice-overlay__mic--disabled {
@@ -119,37 +110,30 @@
   cursor: not-allowed;
 }
 
-/* ── Hint ────────────────────────────────────────────────────────────────── */
+/* ── Hint ───────────────────────────────────────────────────────────────────── */
 .voice-overlay__hint {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  opacity: 0.7;
-  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
   text-align: center;
 }
 
-/* ── Animations ──────────────────────────────────────────────────────────── */
-
-/* Broccoli shakes left–right while speaking */
+/* ── Animations ─────────────────────────────────────────────────────────────── */
 @keyframes broccoliSpeak {
   0%   { transform: rotate(-4deg) scale(1.04); }
   100% { transform: rotate(4deg)  scale(1.10); }
 }
 
-/* Broccoli breathes while listening */
 @keyframes broccoliListen {
   0%,100% { transform: scale(1); }
   50%     { transform: scale(1.08); }
 }
 
-/* Sound-wave bars pulse */
 @keyframes soundBar {
   0%   { transform: scaleY(0.3); }
   100% { transform: scaleY(1); }
 }
 
-/* Mic recording pulse ring */
 @keyframes micPulse {
-  0%,100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
-  50%     { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+  0%,100% { box-shadow: 0 0 0 0 rgba(184,64,64,0.4); }
+  50%     { box-shadow: 0 0 0 12px rgba(184,64,64,0); }
 }

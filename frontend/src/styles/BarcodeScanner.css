@@ -1,14 +1,13 @@
-/* ── Barcode Scanner Modal ───────────────────────────────────────────────── */
+/* BarcodeScanner – light */
 .barcode-scanner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 1.5rem;
-  min-height: 420px;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  min-height: 400px;
 }
 
-/* ── Header ─────────────────────────────────────────────────────────────── */
 .barcode-scanner__header {
   width: 100%;
   display: flex;
@@ -17,37 +16,37 @@
 }
 
 .barcode-scanner__title {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: 600;
   color: var(--color-text);
 }
 
 .barcode-scanner__close {
-  background: var(--color-surface-2, var(--color-bg-alt));
+  background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  color: var(--color-text);
+  color: var(--color-text-muted);
   font-size: 1rem;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: color var(--transition-fast);
 }
-.barcode-scanner__close:hover { background: var(--color-bg); }
+.barcode-scanner__close:hover { color: var(--color-critical); }
 
-/* ── Viewport ────────────────────────────────────────────────────────────── */
+/* ── Viewport ───────────────────────────────────────────────────────────────── */
 .barcode-scanner__viewport {
   position: relative;
   width: 100%;
-  max-width: 360px;
+  max-width: 340px;
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: #000;
+  box-shadow: var(--shadow-md);
 }
 
 .barcode-scanner__video {
@@ -62,14 +61,14 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  padding: 1rem;
+  padding: var(--space-4);
   text-align: center;
-  color: var(--color-critical, #ef4444);
-  font-size: 0.9rem;
-  background: rgba(239, 68, 68, 0.08);
+  color: var(--color-critical);
+  font-size: var(--text-sm);
+  background: var(--color-critical-bg);
 }
 
-/* ── Scan frame ──────────────────────────────────────────────────────────── */
+/* ── Scan frame ─────────────────────────────────────────────────────────────── */
 .barcode-scanner__frame {
   position: absolute;
   inset: 15%;
@@ -78,81 +77,49 @@
 
 .barcode-scanner__frame-corner {
   position: absolute;
-  width: 22px;
-  height: 22px;
-  border-color: var(--color-primary, #a3e635);
+  width: 20px;
+  height: 20px;
+  border-color: var(--color-primary);
   border-style: solid;
   border-width: 0;
 }
+.barcode-scanner__frame-corner--tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 3px; }
+.barcode-scanner__frame-corner--tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 3px; }
+.barcode-scanner__frame-corner--bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 3px; }
+.barcode-scanner__frame-corner--br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 3px; }
 
-.barcode-scanner__frame-corner--tl {
-  top: 0; left: 0;
-  border-top-width: 3px;
-  border-left-width: 3px;
-  border-top-left-radius: 4px;
-}
-.barcode-scanner__frame-corner--tr {
-  top: 0; right: 0;
-  border-top-width: 3px;
-  border-right-width: 3px;
-  border-top-right-radius: 4px;
-}
-.barcode-scanner__frame-corner--bl {
-  bottom: 0; left: 0;
-  border-bottom-width: 3px;
-  border-left-width: 3px;
-  border-bottom-left-radius: 4px;
-}
-.barcode-scanner__frame-corner--br {
-  bottom: 0; right: 0;
-  border-bottom-width: 3px;
-  border-right-width: 3px;
-  border-bottom-right-radius: 4px;
-}
-
-/* ── Animated scan line ──────────────────────────────────────────────────── */
+/* ── Scan line ──────────────────────────────────────────────────────────────── */
 .barcode-scanner__scan-line {
   position: absolute;
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--color-primary, #a3e635) 30%,
-    var(--color-primary, #a3e635) 70%,
-    transparent 100%
-  );
-  box-shadow: 0 0 8px var(--color-primary, #a3e635);
+  background: linear-gradient(90deg, transparent 0%, var(--color-primary) 30%, var(--color-primary) 70%, transparent 100%);
   animation: barcodeScanLine 2s ease-in-out infinite;
 }
 
-/* ── Hint text ───────────────────────────────────────────────────────────── */
 .barcode-scanner__hint {
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   text-align: center;
-  margin: 0;
   min-height: 1.4em;
 }
 
-/* ── Cancel button ───────────────────────────────────────────────────────── */
 .barcode-scanner__cancel-btn {
-  padding: 0.55rem 2rem;
-  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-full);
   background: transparent;
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 0.9rem;
-  transition: background 0.2s, color 0.2s;
+  font-size: var(--text-sm);
+  transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 .barcode-scanner__cancel-btn:hover {
-  background: var(--color-bg-alt);
-  color: var(--color-text);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
-/* ── Animation ───────────────────────────────────────────────────────────── */
 @keyframes barcodeScanLine {
   0%   { top: 5%; }
   50%  { top: 90%; }

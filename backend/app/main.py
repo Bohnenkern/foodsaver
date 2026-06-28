@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import agent, auth, barcode, images, products, voice
+from app.api.routes import agent, auth, barcode, images, products, voice, leaderboard
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.db.database import init_db
@@ -56,6 +56,7 @@ app.include_router(images.router, prefix=API_PREFIX)
 app.include_router(barcode.router, prefix=API_PREFIX)
 app.include_router(agent.router, prefix=API_PREFIX)
 app.include_router(voice.router, prefix=API_PREFIX)
+app.include_router(leaderboard.router, prefix=API_PREFIX)
 
 
 # ── Health check ──────────────────────────────────────────────────────────────

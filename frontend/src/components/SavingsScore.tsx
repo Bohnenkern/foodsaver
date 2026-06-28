@@ -170,7 +170,7 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
         <LevelIllustration levelIndex={stats.level.index} />
         {savingsSummary && (
           <span className="savings-score__streak-chip">
-            🔥 {savingsSummary.streak_days}
+            {savingsSummary.streak_days} Tage Streak
           </span>
         )}
         <div className="savings-score__level-badge">
@@ -183,8 +183,11 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
 
       {/* ── Three metric cards ──────────────────────────────────────────────── */}
       <div className="savings-score__cards">
-        <div className="savings-score__card savings-score__card--amber">
-          <span className="savings-score__card-emoji">🌿</span>
+        <div className="savings-score__card savings-score__card--green">
+          <svg className="savings-score__card-icon" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
           <div className="savings-score__card-content">
             <span className="savings-score__card-value">{savingsSummary?.items_rescued ?? '–'}</span>
             <span className="savings-score__card-label">Gerettet</span>
@@ -193,7 +196,12 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
         </div>
 
         <div className={`savings-score__card savings-score__card--${(savingsSummary?.items_wasted ?? 0) > 0 ? 'red' : 'green'}`}>
-          <span className="savings-score__card-emoji">🗑️</span>
+          <svg className="savings-score__card-icon" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14H6L5 6" />
+            <path d="M10 11v6M14 11v6" />
+          </svg>
           <div className="savings-score__card-content">
             <span className="savings-score__card-value">
               {savingsSummary ? savingsSummary.items_wasted : '–'}

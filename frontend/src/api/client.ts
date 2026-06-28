@@ -8,7 +8,7 @@
 import axios from 'axios';
 import type {
   AuthSession, Product, ImageAnalysisResponse,
-  SavingsSummary, ItemCreateManual, ConsumePartialResponse,
+  SavingsSummary, ItemCreateManual, ConsumePartialResponse, LeaderboardEntry,
 } from '../types';
 
 // ── Axios instance ────────────────────────────────────────────────────────────
@@ -131,6 +131,16 @@ export const imagesApi = {
       form,
       { headers: { 'Content-Type': 'multipart/form-data' } }
     );
+    return data;
+  },
+};
+
+// ── Leaderboard API ───────────────────────────────────────────────────────────
+
+export const leaderboardApi = {
+  /** Fetch the ranked leaderboard of all users (requires auth). */
+  list: async (): Promise<LeaderboardEntry[]> => {
+    const { data } = await apiClient.get<LeaderboardEntry[]>('/api/leaderboard');
     return data;
   },
 };
