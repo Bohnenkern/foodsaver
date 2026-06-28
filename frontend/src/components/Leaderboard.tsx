@@ -14,6 +14,16 @@ function fmtEur(value: number): string {
   return value.toFixed(2).replace('.', ',');
 }
 
+/** Abbreviate "Max Mustermann" → "M. M." for privacy */
+function abbreviateName(name: string | null): string {
+  if (!name) return 'Anonym';
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((w) => w[0].toUpperCase() + '.')
+    .join(' ');
+}
+
 /** Initials fallback when no avatar is available */
 function initials(name: string | null): string {
   if (!name) return '?';
@@ -81,9 +91,9 @@ const Leaderboard: React.FC = () => {
                   </div>
                 )}
 
-                {/* Name */}
+                {/* Name – abbreviated for privacy: Max Mustermann → M. M. */}
                 <span className="leaderboard__name">
-                  {entry.display_name ?? 'Anonym'}
+                  {abbreviateName(entry.display_name)}
                 </span>
 
                 {/* Stats */}
