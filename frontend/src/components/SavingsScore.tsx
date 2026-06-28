@@ -31,10 +31,10 @@ export interface Level {
 }
 
 const LEVELS: Level[] = [
-  { index: 0, name: 'Fresh Start',                description: 'Willkommen im FoodSaver Game' },
-  { index: 1, name: 'Habit Loading',              description: 'Gewohnheit entsteht, sieht man schon' },
-  { index: 2, name: 'Waste Fighter',              description: 'Du bist im Flow' },
-  { index: 3, name: 'Food Hero',                  description: 'Du kaufst smarter als die meisten' },
+  { index: 0, name: 'Fresh Start', description: 'Willkommen im FoodSaver Game' },
+  { index: 1, name: 'Habit Loading', description: 'Gewohnheit entsteht, sieht man schon' },
+  { index: 2, name: 'Waste Fighter', description: 'Du bist im Flow' },
+  { index: 3, name: 'Food Hero', description: 'Du kaufst smarter als die meisten' },
   { index: 4, name: 'Grandmaster: Zero Waste Legend', description: 'Absolute legend status' },
 ];
 
@@ -96,45 +96,45 @@ const LevelIllustration: React.FC<{ levelIndex: number }> = ({ levelIndex }) => 
   const illustrations = [
     // 0 – Seed
     <svg key={0} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="40" cy="58" rx="16" ry="8" fill="#3d2b1f" opacity="0.6"/>
-      <ellipse cx="40" cy="54" rx="9" ry="7" fill="#6b4c36"/>
-      <ellipse cx="40" cy="52" rx="7" ry="5" fill="#8b6347"/>
+      <ellipse cx="40" cy="58" rx="16" ry="8" fill="#3d2b1f" opacity="0.6" />
+      <ellipse cx="40" cy="54" rx="9" ry="7" fill="#6b4c36" />
+      <ellipse cx="40" cy="52" rx="7" ry="5" fill="#8b6347" />
     </svg>,
     // 1 – Sprout
     <svg key={1} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="40" cy="66" rx="16" ry="6" fill="#3d2b1f" opacity="0.5"/>
-      <rect x="38.5" y="40" width="3" height="26" rx="1.5" fill="#4ade80" opacity="0.8"/>
-      <ellipse cx="40" cy="38" rx="8" ry="6" fill="#4ade80" opacity="0.9" transform="rotate(-15 40 38)"/>
+      <ellipse cx="40" cy="66" rx="16" ry="6" fill="#3d2b1f" opacity="0.5" />
+      <rect x="38.5" y="40" width="3" height="26" rx="1.5" fill="#4ade80" opacity="0.8" />
+      <ellipse cx="40" cy="38" rx="8" ry="6" fill="#4ade80" opacity="0.9" transform="rotate(-15 40 38)" />
     </svg>,
     // 2 – Small plant
     <svg key={2} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="40" cy="68" rx="16" ry="5" fill="#3d2b1f" opacity="0.5"/>
-      <rect x="38.5" y="34" width="3" height="34" rx="1.5" fill="#22c55e"/>
-      <ellipse cx="30" cy="44" rx="11" ry="8" fill="#4ade80" transform="rotate(-20 30 44)"/>
-      <ellipse cx="50" cy="38" rx="11" ry="8" fill="#4ade80" transform="rotate(20 50 38)"/>
-      <ellipse cx="40" cy="32" rx="9" ry="7" fill="#86efac"/>
+      <ellipse cx="40" cy="68" rx="16" ry="5" fill="#3d2b1f" opacity="0.5" />
+      <rect x="38.5" y="34" width="3" height="34" rx="1.5" fill="#22c55e" />
+      <ellipse cx="30" cy="44" rx="11" ry="8" fill="#4ade80" transform="rotate(-20 30 44)" />
+      <ellipse cx="50" cy="38" rx="11" ry="8" fill="#4ade80" transform="rotate(20 50 38)" />
+      <ellipse cx="40" cy="32" rx="9" ry="7" fill="#86efac" />
     </svg>,
     // 3 – Tree
     <svg key={3} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="40" cy="70" rx="18" ry="5" fill="#3d2b1f" opacity="0.5"/>
-      <rect x="37" y="44" width="6" height="28" rx="3" fill="#92400e"/>
-      <circle cx="40" cy="32" r="20" fill="#16a34a"/>
-      <circle cx="28" cy="38" r="12" fill="#22c55e"/>
-      <circle cx="52" cy="36" r="13" fill="#22c55e"/>
-      <circle cx="40" cy="24" r="14" fill="#4ade80"/>
+      <ellipse cx="40" cy="70" rx="18" ry="5" fill="#3d2b1f" opacity="0.5" />
+      <rect x="37" y="44" width="6" height="28" rx="3" fill="#92400e" />
+      <circle cx="40" cy="32" r="20" fill="#16a34a" />
+      <circle cx="28" cy="38" r="12" fill="#22c55e" />
+      <circle cx="52" cy="36" r="13" fill="#22c55e" />
+      <circle cx="40" cy="24" r="14" fill="#4ade80" />
     </svg>,
     // 4 – Globe with leaf
     <svg key={4} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="40" cy="42" r="26" fill="#1d4ed8" opacity="0.7"/>
-      <circle cx="40" cy="42" r="26" fill="url(#globe-grad)" opacity="0.9"/>
-      <ellipse cx="32" cy="38" rx="10" ry="14" fill="#16a34a" opacity="0.8" transform="rotate(-10 32 38)"/>
-      <ellipse cx="48" cy="46" rx="9" ry="12" fill="#16a34a" opacity="0.7" transform="rotate(15 48 46)"/>
-      <path d="M40 16 C40 16 54 24 54 42" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none"/>
-      <path d="M14 42 Q40 48 66 42" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none"/>
+      <circle cx="40" cy="42" r="26" fill="#1d4ed8" opacity="0.7" />
+      <circle cx="40" cy="42" r="26" fill="url(#globe-grad)" opacity="0.9" />
+      <ellipse cx="32" cy="38" rx="10" ry="14" fill="#16a34a" opacity="0.8" transform="rotate(-10 32 38)" />
+      <ellipse cx="48" cy="46" rx="9" ry="12" fill="#16a34a" opacity="0.7" transform="rotate(15 48 46)" />
+      <path d="M40 16 C40 16 54 24 54 42" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none" />
+      <path d="M14 42 Q40 48 66 42" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none" />
       <defs>
         <radialGradient id="globe-grad" cx="35%" cy="35%">
-          <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.6"/>
-          <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0.2"/>
+          <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0.2" />
         </radialGradient>
       </defs>
     </svg>,
@@ -191,7 +191,7 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
           <div className="savings-score__card-content">
             <span className="savings-score__card-value">{savingsSummary?.items_rescued ?? '–'}</span>
             <span className="savings-score__card-label">Gerettet</span>
-            <span className="savings-score__card-sub">vor Ablauf verbraucht</span>
+            <span className="savings-score__card-sub">kurz vor Ablauf verbraucht</span>
           </div>
         </div>
 
