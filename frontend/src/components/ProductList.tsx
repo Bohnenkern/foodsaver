@@ -22,7 +22,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, isLoading, onDelete
     return (
       <div className="product-list product-list--loading">
         <div className="product-list__spinner-ring" />
-        <p>Loading your products…</p>
+        <p>Lade deine Produkte...</p>
       </div>
     );
   }
@@ -31,9 +31,9 @@ const ProductList: React.FC<ProductListProps> = ({ products, isLoading, onDelete
     return (
       <div className="product-list product-list--empty">
         <div className="product-list__empty-icon">🛒</div>
-        <h3 className="product-list__empty-title">No products yet</h3>
+        <h3 className="product-list__empty-title">Noch keine Produkte</h3>
         <p className="product-list__empty-text">
-          Upload a photo of your groceries above to get started!
+          Lade ein Foto deiner Lebensmittel hoch, um loszulegen!
         </p>
       </div>
     );
@@ -42,8 +42,8 @@ const ProductList: React.FC<ProductListProps> = ({ products, isLoading, onDelete
   return (
     <div className="product-list">
       <div className="product-list__header">
-        <h2 className="product-list__title">Your Products</h2>
-        <span className="product-list__count">{products.length} item{products.length !== 1 ? 's' : ''}</span>
+        <h2 className="product-list__title">Deine Produkte</h2>
+        <span className="product-list__count">{products.length} {products.length === 1 ? 'Produkt' : 'Produkte'}</span>
       </div>
       <div className="product-list__grid" role="list">
         {products.map((product) => (

@@ -105,9 +105,9 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete, initi
         >
           <div className="image-uploader__dropzone-icon">📂</div>
           <p className="image-uploader__dropzone-text">
-            Drag & drop an image here, or <strong>click to browse</strong>
+            Ziehe ein Bild von Lebensmitteln oder einen Kassenzettel <strong>hierher</strong>
           </p>
-          <p className="image-uploader__dropzone-hint">JPEG, PNG or WebP · max 10 MB</p>
+          <p className="image-uploader__dropzone-hint">JPEG, PNG oder WebP · max 10 MB</p>
           <input
             ref={fileInputRef}
             id="file-input"
@@ -129,7 +129,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete, initi
               onClick={handleAnalyse}
               disabled={isAnalysing}
             >
-              {isAnalysing ? <><span className="image-uploader__spinner" /> Analysing…</> : '🔍 Analyse'}
+              {isAnalysing ? <><span className="image-uploader__spinner" /> Analysiere...</> : 'Analysieren'}
             </button>
             <button
               id="reset-btn"
@@ -137,7 +137,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete, initi
               onClick={handleReset}
               disabled={isAnalysing}
             >
-              ✕ Change Image
+              ✕ Bild wechseln
             </button>
           </div>
         </div>

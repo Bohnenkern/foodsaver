@@ -53,22 +53,60 @@ const STATUS_LABELS: Record<ExpiryStatus, string> = {
 };
 
 const CATEGORY_ICONS: Record<string, string> = {
+  // Grundkategorien
   dairy:          '🥛',
   milchprodukte:  '🥛',
+  käse:           '🧀',
+  eier:           '🥚',
+  
   vegetables:     '🥦',
   gemüse:         '🥦',
-  meat:           '🥩',
-  fleisch:        '🥩',
-  bakery:         '🍞',
-  bäckerei:       '🍞',
-  'canned goods': '🥫',
-  konserven:      '🥫',
   fruit:          '🍎',
   obst:           '🍎',
+  
+  meat:           '🥩',
+  fleisch:        '🥩',
+  wurst:          '🥓',
+  aufschnitt:     '🥓',
+  fisch:          '🐟',
+  meeresfrüchte:  '🍤',
+  
+  bakery:         '🍞',
+  bäckerei:       '🍞',
+  backwaren:      '🥐',
+  
+  'canned goods': '🥫',
+  konserven:      '🥫',
+  
   drinks:         '🥤',
   getränke:       '🥤',
+  alkohol:        '🍷',
+  
   frozen:         '🧊',
   tiefkühl:       '🧊',
+  
+  // Erweiterte Kategorien
+  süßigkeiten:    '🍫',
+  snacks:         '🍿',
+  chips:          '🥔',
+  
+  nudeln:         '🍝',
+  pasta:          '🍝',
+  reis:           '🍚',
+  getreide:       '🌾',
+  müsli:          '🥣',
+  
+  gewürze:        '🧂',
+  soßen:          '🫙',
+  aufstrich:      '🍯',
+  marmelade:      '🍓',
+  
+  fertigprodukte: '🍱',
+  fertiggerichte: '🍱',
+  
+  haushalt:       '🧻',
+  drogerie:       '🧴',
+  tiernahrung:    '🐾',
 };
 
 function getCategoryIcon(category: string | null): string {

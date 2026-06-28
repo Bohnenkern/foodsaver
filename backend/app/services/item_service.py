@@ -32,7 +32,7 @@ Identify all food items. If it is a receipt, extract the exact product names, pr
 
 For each item return:
 - name: item name (string). Make receipt abbreviations readable if possible.
-- category: food category, e.g. "Dairy", "Vegetables", "Meat", "Bakery", "Canned goods" (string or null)
+- category: food category, e.g. "Milchprodukte", "Gemüse", "Fleisch", "Backwaren", "Konserven" (string or null)
 - expected_expiration_date: ISO date string (YYYY-MM-DD) estimating when the item expires.
   Base your estimate on today's date ({today}) and typical shelf life for that item type.
   If a visible expiry date is shown on the packaging, use that.
@@ -42,7 +42,7 @@ For each item return:
 - price: realistic price in EUR (float or null). If it is a receipt, use the exact printed price!
 - confidence_score: float 0.0–1.0 indicating how confident you are in the estimate.
 
-Respond ONLY with valid JSON in this exact structure:
+Respond ONLY with valid JSON and in German language in this exact structure:
 {{
   "items": [
     {{
