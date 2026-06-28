@@ -109,6 +109,16 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </span>
         </div>
 
+        {/* ── Price + Calories ──────────────────────────────────────────────── */}
+        <div className="pc__row pc__row--stats">
+          {product.price !== null && (
+            <span className="pc__stat">€ {product.price.toFixed(2)}</span>
+          )}
+          {product.estimated_calories > 0 && (
+            <span className="pc__stat">{product.estimated_calories} kcal</span>
+          )}
+        </div>
+
         {/* ── Partial consume ───────────────────────────────────────────────── */}
         {expanded && onConsumePartial && product.unit !== 'pcs' && (
           <div className="pc__partial">

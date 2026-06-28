@@ -143,11 +143,18 @@
 .savings-score__card--blue  { border-top: 2px solid #5B8AC4; }
 .savings-score__card--amber { border-top: 2px solid var(--color-warning); }
 
-.savings-score__card-emoji {
-  font-size: 1.4rem;
-  line-height: 1;
+.savings-score__card-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
   margin-bottom: var(--space-1);
+  /* Inherits current color via stroke="currentColor" */
 }
+
+.savings-score__card--green .savings-score__card-icon { color: var(--color-ok); }
+.savings-score__card--red   .savings-score__card-icon { color: var(--color-critical); }
+.savings-score__card--blue  .savings-score__card-icon { color: #5B8AC4; }
+.savings-score__card--amber .savings-score__card-icon { color: var(--color-warning); }
 
 .savings-score__card-value {
   font-size: var(--text-xl);

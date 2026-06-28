@@ -47,7 +47,10 @@ const AppShell: React.FC = () => {
           aria-label="Chat öffnen"
           title="KI-Assistent"
         >
-          💬
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
         </button>
       )}
 
@@ -85,11 +88,19 @@ const AppShell: React.FC = () => {
       {barcodeLoading && (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 9999,
-          background: 'rgba(0,0,0,0.5)',
+          background: 'rgba(250,248,243,0.85)',
+          backdropFilter: 'blur(4px)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: '#fff', fontSize: '1.1rem', gap: '0.75rem',
+          color: 'var(--color-text-muted)', fontSize: '0.95rem', gap: '0.6rem',
+          fontFamily: 'var(--font-sans)',
         }}>
-          <span style={{ fontSize: '1.6rem' }}>🔍</span>
+          <div style={{
+            width: 20, height: 20,
+            border: '2px solid var(--color-border)',
+            borderTopColor: 'var(--color-primary)',
+            borderRadius: '50%',
+            animation: 'spin 0.7s linear infinite',
+          }} />
           Produkt wird gesucht…
         </div>
       )}

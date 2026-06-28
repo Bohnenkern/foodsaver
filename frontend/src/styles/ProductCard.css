@@ -99,6 +99,20 @@
 .pc__badge--ok       { background: var(--color-ok-bg);       color: var(--color-ok); }
 .pc__badge--unknown  { background: var(--color-surface-2);   color: var(--color-text-faint); }
 
+/* Stats row: price + calories */
+.pc__row--stats {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: 1px;
+}
+
+.pc__stat {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+
 /* ── Partial consume ────────────────────────────────────────────────────────── */
 .pc__partial {
   display: flex;
