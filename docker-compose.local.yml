@@ -1,0 +1,13 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.local.yml – Local development overrides
+#
+# Applied ON TOP of docker-compose.yml when APP_ENV=local.
+# Exposes port 8000 directly for API debugging.
+#
+# Do NOT use this file in production.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  backend:
+    ports:
+      - "8000:8000"   # Direct API access for debugging (e.g. http://localhost:8000/docs)
