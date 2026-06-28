@@ -17,12 +17,12 @@ interface ImageUploaderProps {
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete, initialFile = null, onCancel }) => {
-  const [preview, setPreview]         = useState<string | null>(initialFile ? URL.createObjectURL(initialFile) : null);
+  const [preview, setPreview] = useState<string | null>(initialFile ? URL.createObjectURL(initialFile) : null);
   const [selectedFile, setSelectedFile] = useState<File | null>(initialFile);
-  const [isDragging, setIsDragging]   = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [isAnalysing, setIsAnalysing] = useState(false);
-  const [errorMsg, setErrorMsg]       = useState<string | null>(null);
-  const [successMsg, setSuccessMsg]   = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
@@ -89,10 +89,6 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete, initi
 
   return (
     <div className="image-uploader" style={{ boxShadow: 'none', padding: '0' }}>
-      <h2 className="image-uploader__title">📸 Scan Your Groceries</h2>
-      <p className="image-uploader__subtitle">
-        Take a photo of your groceries or receipt and let AI estimate the expiry dates.
-      </p>
 
       {!preview && (
         <div
@@ -147,7 +143,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onAnalysisComplete, initi
         </div>
       )}
 
-      {errorMsg   && <p className="image-uploader__error"   role="alert">{errorMsg}</p>}
+      {errorMsg && <p className="image-uploader__error" role="alert">{errorMsg}</p>}
       {successMsg && <p className="image-uploader__success" role="status">{successMsg}</p>}
     </div>
   );

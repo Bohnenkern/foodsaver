@@ -8,13 +8,15 @@
 import axios from 'axios';
 import type {
   AuthSession, Product, ImageAnalysisResponse,
-  SavingsSummary, ItemCreateManual, ConsumePartialResponse,
+  SavingsSummary, ItemCreateManual, ConsumePartialResponse, LeaderboardEntry,
 } from '../types';
 
 // ── Axios instance ────────────────────────────────────────────────────────────
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+  // VITE_API_URL=http://localhost:8000 → local direct (port exposed)
+  // VITE_API_URL=''                   → relative URLs, Nginx proxies /api/* to backend (production)
+  baseURL: import.meta.env.VITE_API_URL || '',
   timeout: 60_000,
   headers: { Accept: 'application/json' },
 });
@@ -131,6 +133,16 @@ export const imagesApi = {
       form,
       { headers: { 'Content-Type': 'multipart/form-data' } }
     );
+    return data;
+  },
+};
+
+// ── Leaderboard API ───────────────────────────────────────────────────────────
+
+export const leaderboardApi = {
+  /** Fetch the ranked leaderboard of all users (requires auth). */
+  list: async (): Promise<LeaderboardEntry[]> => {
+    const { data } = await apiClient.get<LeaderboardEntry[]>('/api/leaderboard');
     return data;
   },
 };

@@ -19,7 +19,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: foodsaver_backend
     restart: unless-stopped
     env_file:
       - .env
@@ -48,10 +47,16 @@ services:
         # Do NOT set this to http://localhost:8000 in production!
         VITE_API_URL: ${VITE_API_URL:-}
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
-    container_name: foodsaver_frontend
     restart: unless-stopped
-    ports:
-      - "80:80"
+    # Port 80 is NOT bound to the host in production.
+    # Coolify's Traefik reverse proxy routes external traffic to this container.
+    # For local dev, port 80:80 is added via docker-compose.local.yml.
+    expose:
+      - "80"
+    # Tell Coolify's Traefik explicitly to use port 80 for this service
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.services.foodsaver-frontend.loadbalancer.server.port=80"
     depends_on:
       backend:
         condition: service_healthy

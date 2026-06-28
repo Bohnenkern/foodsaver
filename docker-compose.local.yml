@@ -1,0 +1,18 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.local.yml – Local development overrides
+#
+# Applied ON TOP of docker-compose.yml when APP_ENV=local.
+# - Binds port 80 to host (so http://localhost works)
+# - Exposes port 8000 directly for API debugging
+#
+# Do NOT use this file in production / Coolify.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  backend:
+    ports:
+      - "8000:8000"   # Direct API access: http://localhost:8000/docs
+
+  frontend:
+    ports:
+      - "80:80"       # Browser access: http://localhost
