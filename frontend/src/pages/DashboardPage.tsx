@@ -62,7 +62,7 @@ const DashboardPage: React.FC = () => {
           <div className="dashboard__guest-icon">🥦</div>
           <h1 className="dashboard__guest-title">FoodSaver</h1>
           <p className="dashboard__guest-subtitle">
-            Melde dich mit deinem Google-Konto an, um deine Lebensmittel zu verwalten und Verschwendung zu reduzieren.
+            Mithilfe künstlicher Intelligenz Lebensmittel verwalten und Verschwendung reduzieren.
           </p>
 
           {/* ── Password gate: shown until unlocked ─────────────────────── */}
