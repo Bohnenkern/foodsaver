@@ -18,6 +18,7 @@ import ChatModal from './components/ChatModal';
 const AppShell: React.FC = () => {
   const { user } = useUser();
   const {
+    savingsSummary,
     isUploadModalOpen, setIsUploadModalOpen,
     isCameraModalOpen, setIsCameraModalOpen,
     cameraFile, setCameraFile,
@@ -30,7 +31,7 @@ const AppShell: React.FC = () => {
   } = useAppContext();
 
   return (
-    <Layout>
+    <Layout streakDays={savingsSummary?.streak_days}>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/groceries" element={<GroceriesPage />} />

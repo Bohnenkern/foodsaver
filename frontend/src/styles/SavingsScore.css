@@ -30,10 +30,36 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Two-column row: text left, illustration right */
+.savings-score__hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
 .savings-score__hero-main {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.savings-score__hero-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  padding-top: var(--space-1);
+}
+
+.savings-score__hero-aside-label {
+  font-size: var(--text-xs);
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .savings-score__hero-eyebrow {
@@ -61,9 +87,6 @@
 }
 
 .savings-score__streak-chip {
-  position: absolute;
-  bottom: 3.5rem;
-  right: var(--space-5);
   font-size: var(--text-xs);
   font-weight: 600;
   color: #F0B060;
@@ -71,15 +94,13 @@
   border: 1px solid rgba(240,176,96,0.3);
   border-radius: var(--radius-full);
   padding: 2px 10px;
+  align-self: flex-start;
 }
 
 .savings-score__illustration {
-  position: absolute;
-  top: var(--space-5);
-  right: var(--space-5);
-  width: 64px;
-  height: 64px;
-  opacity: 0.7;
+  width: 72px;
+  height: 72px;
+  opacity: 0.85;
   flex-shrink: 0;
 }
 .savings-score__illustration svg {
@@ -194,6 +215,14 @@
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────────────── */
+
+/* Desktop: level name lives in hero-aside → hide it from the badge row */
+@media (min-width: 541px) {
+  .savings-score__level-badge-text {
+    display: none;
+  }
+}
+
 @media (max-width: 540px) {
   .savings-score__hero {
     padding: var(--space-5);
@@ -201,7 +230,8 @@
   .savings-score__hero-amount {
     font-size: 2.75rem;
   }
-  .savings-score__illustration {
+  /* Mobile: hide aside (illustration + label), level name shown in badge */
+  .savings-score__hero-aside {
     display: none;
   }
   .savings-score__cards {
