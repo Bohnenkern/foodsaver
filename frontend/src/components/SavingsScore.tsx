@@ -89,54 +89,45 @@ function fmt(value: number): string {
   return value.toFixed(2).replace('.', ',');
 }
 
-// ── SVG Illustrations ────────────────────────────────────────────────────────
-
 const LevelIllustration: React.FC<{ levelIndex: number }> = ({ levelIndex }) => {
-  // Five stages of a growing plant — simple inline SVGs
   const illustrations = [
-    // 0 – Seed
-    <svg key={0} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="40" cy="58" rx="16" ry="8" fill="#3d2b1f" opacity="0.6"/>
-      <ellipse cx="40" cy="54" rx="9" ry="7" fill="#6b4c36"/>
-      <ellipse cx="40" cy="52" rx="7" ry="5" fill="#8b6347"/>
+    // 0 – Seed: round seed on soil
+    <svg key={0} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="50" width="40" height="5" rx="2.5" fill="rgba(255,255,255,0.15)"/>
+      <ellipse cx="32" cy="42" rx="10" ry="12" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"/>
+      <path d="M32 34 Q36 30 32 26 Q28 30 32 34Z" fill="rgba(255,255,255,0.5)"/>
     </svg>,
-    // 1 – Sprout
-    <svg key={1} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="40" cy="66" rx="16" ry="6" fill="#3d2b1f" opacity="0.5"/>
-      <rect x="38.5" y="40" width="3" height="26" rx="1.5" fill="#4ade80" opacity="0.8"/>
-      <ellipse cx="40" cy="38" rx="8" ry="6" fill="#4ade80" opacity="0.9" transform="rotate(-15 40 38)"/>
+    // 1 – Sprout: stem + two small leaves
+    <svg key={1} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="52" width="40" height="4" rx="2" fill="rgba(255,255,255,0.15)"/>
+      <line x1="32" y1="52" x2="32" y2="28" stroke="rgba(255,255,255,0.5)" strokeWidth="2.5" strokeLinecap="round"/>
+      <path d="M32 40 Q20 36 22 26 Q32 30 32 40Z" fill="rgba(255,255,255,0.35)"/>
+      <path d="M32 34 Q44 30 42 20 Q32 24 32 34Z" fill="rgba(255,255,255,0.5)"/>
     </svg>,
-    // 2 – Small plant
-    <svg key={2} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="40" cy="68" rx="16" ry="5" fill="#3d2b1f" opacity="0.5"/>
-      <rect x="38.5" y="34" width="3" height="34" rx="1.5" fill="#22c55e"/>
-      <ellipse cx="30" cy="44" rx="11" ry="8" fill="#4ade80" transform="rotate(-20 30 44)"/>
-      <ellipse cx="50" cy="38" rx="11" ry="8" fill="#4ade80" transform="rotate(20 50 38)"/>
-      <ellipse cx="40" cy="32" rx="9" ry="7" fill="#86efac"/>
+    // 2 – Plant: stem + three leaves
+    <svg key={2} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="53" width="44" height="4" rx="2" fill="rgba(255,255,255,0.15)"/>
+      <line x1="32" y1="53" x2="32" y2="20" stroke="rgba(255,255,255,0.5)" strokeWidth="2.5" strokeLinecap="round"/>
+      <path d="M32 46 Q16 42 18 30 Q32 34 32 46Z" fill="rgba(255,255,255,0.3)"/>
+      <path d="M32 36 Q48 32 46 20 Q32 24 32 36Z" fill="rgba(255,255,255,0.45)"/>
+      <path d="M32 26 Q20 20 22 10 Q32 14 32 26Z" fill="rgba(255,255,255,0.6)"/>
     </svg>,
-    // 3 – Tree
-    <svg key={3} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="40" cy="70" rx="18" ry="5" fill="#3d2b1f" opacity="0.5"/>
-      <rect x="37" y="44" width="6" height="28" rx="3" fill="#92400e"/>
-      <circle cx="40" cy="32" r="20" fill="#16a34a"/>
-      <circle cx="28" cy="38" r="12" fill="#22c55e"/>
-      <circle cx="52" cy="36" r="13" fill="#22c55e"/>
-      <circle cx="40" cy="24" r="14" fill="#4ade80"/>
+    // 3 – Tree: trunk + round layered crown
+    <svg key={3} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="54" width="40" height="4" rx="2" fill="rgba(255,255,255,0.15)"/>
+      <rect x="29" y="38" width="6" height="18" rx="3" fill="rgba(255,255,255,0.35)"/>
+      <circle cx="32" cy="30" r="14" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.3)" strokeWidth="1"/>
+      <circle cx="32" cy="28" r="11" fill="rgba(255,255,255,0.3)"/>
+      <circle cx="32" cy="24" r="8" fill="rgba(255,255,255,0.5)"/>
     </svg>,
-    // 4 – Globe with leaf
-    <svg key={4} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="40" cy="42" r="26" fill="#1d4ed8" opacity="0.7"/>
-      <circle cx="40" cy="42" r="26" fill="url(#globe-grad)" opacity="0.9"/>
-      <ellipse cx="32" cy="38" rx="10" ry="14" fill="#16a34a" opacity="0.8" transform="rotate(-10 32 38)"/>
-      <ellipse cx="48" cy="46" rx="9" ry="12" fill="#16a34a" opacity="0.7" transform="rotate(15 48 46)"/>
-      <path d="M40 16 C40 16 54 24 54 42" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none"/>
-      <path d="M14 42 Q40 48 66 42" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none"/>
-      <defs>
-        <radialGradient id="globe-grad" cx="35%" cy="35%">
-          <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.6"/>
-          <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0.2"/>
-        </radialGradient>
-      </defs>
+    // 4 – Trophy: cup + star
+    <svg key={4} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="52" width="20" height="4" rx="2" fill="rgba(255,255,255,0.4)"/>
+      <rect x="27" y="42" width="10" height="10" rx="1" fill="rgba(255,255,255,0.3)"/>
+      <path d="M18 16 H46 L42 36 Q32 42 22 36 Z" fill="rgba(255,255,255,0.25)" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinejoin="round"/>
+      <path d="M18 16 Q10 16 10 24 Q10 32 22 34" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+      <path d="M46 16 Q54 16 54 24 Q54 32 42 34" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+      <path d="M32 18 L33.5 23 H38.5 L34.5 26 L36 31 L32 28 L28 31 L29.5 26 L25.5 23 H30.5 Z" fill="rgba(255,255,255,0.7)"/>
     </svg>,
   ];
   return <div className="savings-score__illustration">{illustrations[levelIndex]}</div>;
@@ -156,25 +147,22 @@ const SavingsScore: React.FC<SavingsScoreProps> = ({ products, savingsSummary })
     <div className="savings-score">
       {/* ── Hero ───────────────────────────────────────────────────────────── */}
       <div className={`savings-score__hero savings-score__hero--${isPositive ? 'green' : 'red'}`}>
-        <div className="savings-score__hero-main">
-          <p className="savings-score__hero-eyebrow">
-            {isPositive ? 'Gerettete Lebensmittel im Wert von' : 'Bisher verschwendet'}
-          </p>
-          <p className="savings-score__hero-amount">
-            {isPositive ? '+' : '–'}€{fmt(Math.abs(heroAmount))}
-          </p>
-          <p className="savings-score__hero-sub">
-            Lvl {stats.level.index + 1} · {stats.level.name}
-          </p>
+        <div className="savings-score__hero-top">
+          <div className="savings-score__hero-main">
+            <p className="savings-score__hero-eyebrow">
+              {isPositive ? 'Gerettete Lebensmittel im Wert von' : 'Bisher verschwendet'}
+            </p>
+            <p className="savings-score__hero-amount">
+              {isPositive ? '+' : '–'}€{fmt(Math.abs(heroAmount))}
+            </p>
+          </div>
+          <div className="savings-score__hero-aside">
+            <LevelIllustration levelIndex={stats.level.index} />
+            <span className="savings-score__hero-aside-label">{stats.level.name}</span>
+          </div>
         </div>
-        <LevelIllustration levelIndex={stats.level.index} />
-        {savingsSummary && (
-          <span className="savings-score__streak-chip">
-            {savingsSummary.streak_days} Tage Streak
-          </span>
-        )}
         <div className="savings-score__level-badge">
-          <span className="savings-score__level-badge-text">{score} / 100 Punkte</span>
+          <span className="savings-score__level-badge-text">{stats.level.name}</span>
           <div className="savings-score__bar-wrap">
             <div className="savings-score__bar-fill" style={{ width: `${score}%` }} />
           </div>

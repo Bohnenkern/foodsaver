@@ -32,6 +32,22 @@
   color: var(--color-primary);
 }
 
+.layout__brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.layout__streak-chip {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #F0B060;
+  background: rgba(240,176,96,0.12);
+  border: 1px solid rgba(240,176,96,0.3);
+  border-radius: var(--radius-full);
+  padding: 2px 8px;
+}
+
 .layout__user {
   display: flex;
   align-items: center;
