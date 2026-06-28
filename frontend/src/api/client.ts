@@ -14,7 +14,9 @@ import type {
 // ── Axios instance ────────────────────────────────────────────────────────────
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+  // VITE_API_URL=http://localhost:8000 → local direct (port exposed)
+  // VITE_API_URL=''                   → relative URLs, Nginx proxies /api/* to backend (production)
+  baseURL: import.meta.env.VITE_API_URL || '',
   timeout: 60_000,
   headers: { Accept: 'application/json' },
 });
