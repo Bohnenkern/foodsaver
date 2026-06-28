@@ -39,7 +39,7 @@ function getDaysLabel(dateStr: string | null): string {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diffDays = Math.ceil((new Date(dateStr).getTime() - today.getTime()) / 86_400_000);
-  if (diffDays < 0)  return `${Math.abs(diffDays)}d abgelaufen`;
+  if (diffDays < 0) return `${Math.abs(diffDays)}d abgelaufen`;
   if (diffDays === 0) return 'Heute';
   if (diffDays === 1) return '1 Tag';
   return `${diffDays} Tage`;
@@ -47,66 +47,66 @@ function getDaysLabel(dateStr: string | null): string {
 
 const STATUS_LABELS: Record<ExpiryStatus, string> = {
   critical: 'Abgelaufen',
-  warning:  'Bald ablaufend',
-  ok:       'Frisch',
-  unknown:  'Unbekannt',
+  warning: 'Bald ablaufend',
+  ok: 'Frisch',
+  unknown: 'Unbekannt',
 };
 
 const CATEGORY_ICONS: Record<string, string> = {
   // Grundkategorien
-  dairy:          '🥛',
-  milchprodukte:  '🥛',
-  käse:           '🧀',
-  eier:           '🥚',
-  
-  vegetables:     '🥦',
-  gemüse:         '🥦',
-  fruit:          '🍎',
-  obst:           '🍎',
-  
-  meat:           '🥩',
-  fleisch:        '🥩',
-  wurst:          '🥓',
-  aufschnitt:     '🥓',
-  fisch:          '🐟',
-  meeresfrüchte:  '🍤',
-  
-  bakery:         '🍞',
-  bäckerei:       '🍞',
-  backwaren:      '🥐',
-  
+  dairy: '🥛',
+  milchprodukte: '🥛',
+  käse: '🧀',
+  eier: '🥚',
+
+  vegetables: '🥦',
+  gemüse: '🥦',
+  fruit: '🍎',
+  obst: '🍎',
+
+  meat: '🥩',
+  fleisch: '🥩',
+  wurst: '🥓',
+  aufschnitt: '🥓',
+  fisch: '🐟',
+  meeresfrüchte: '🍤',
+
+  bakery: '🍞',
+  bäckerei: '🍞',
+  backwaren: '🥐',
+
   'canned goods': '🥫',
-  konserven:      '🥫',
-  
-  drinks:         '🥤',
-  getränke:       '🥤',
-  alkohol:        '🍷',
-  
-  frozen:         '🧊',
-  tiefkühl:       '🧊',
-  
+  konserven: '🥫',
+
+  drinks: '🥤',
+  getränke: '🥤',
+  alkohol: '🍷',
+
+  frozen: '🧊',
+  tiefkühl: '🧊',
+
   // Erweiterte Kategorien
-  süßigkeiten:    '🍫',
-  snacks:         '🍿',
-  chips:          '🥔',
-  
-  nudeln:         '🍝',
-  pasta:          '🍝',
-  reis:           '🍚',
-  getreide:       '🌾',
-  müsli:          '🥣',
-  
-  gewürze:        '🧂',
-  soßen:          '🫙',
-  aufstrich:      '🍯',
-  marmelade:      '🍓',
-  
+  süßigkeiten: '🍫',
+  snacks: '🍿',
+  chips: '🥔',
+
+  nudeln: '🍝',
+  pasta: '🍝',
+  reis: '🍚',
+  getreide: '🌾',
+  müsli: '🥣',
+
+  gewürze: '🧂',
+  soßen: '🫙',
+  aufstrich: '🍯',
+  marmelade: '🍓',
+
   fertigprodukte: '🍱',
   fertiggerichte: '🍱',
-  
-  haushalt:       '🧻',
-  drogerie:       '🧴',
-  tiernahrung:    '🐾',
+
+  haushalt: '🧻',
+  drogerie: '🧴',
+  tiernahrung: '🐾',
 };
 
 function getCategoryIcon(category: string | null): string {
@@ -120,10 +120,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const [partialAmount, setPartialAmount] = React.useState('');
   const [expanded, setExpanded] = React.useState(false);
 
-  const status    = getExpiryStatus(product.expected_expiration_date);
+  const status = getExpiryStatus(product.expected_expiration_date);
   const daysLabel = getDaysLabel(product.expected_expiration_date);
   const expiryStr = formatExpiryDate(product.expected_expiration_date);
-  const catIcon   = getCategoryIcon(product.category);
+  const catIcon = getCategoryIcon(product.category);
 
   return (
     <div className={`pc pc--${status}`} role="article">
@@ -165,7 +165,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
               type="number"
               min="1"
               step="1"
-              placeholder={`${product.unit} gegessen`}
+              placeholder={`${product.unit} verbraucht`}
               value={partialAmount}
               onChange={(e) => setPartialAmount(e.target.value)}
             />

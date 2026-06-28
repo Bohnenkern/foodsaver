@@ -80,7 +80,7 @@ const ItemFormModal: React.FC<ItemFormModalProps> = ({ product, onSave, onCancel
             className="item-form__input"
             value={form.category ?? ''}
             onChange={(e) => set('category', e.target.value || null)}
-            placeholder="z.B. Dairy"
+            placeholder="z.B. Milchprodukte"
           />
         </label>
 
