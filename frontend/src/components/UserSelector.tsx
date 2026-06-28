@@ -9,10 +9,12 @@
 import React, { useState } from 'react';
 import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 import { useUser } from '../context/UserContext';
+import { useAccess } from '../context/AccessContext';
 import '../styles/UserSelector.css';
 
 const UserSelector: React.FC = () => {
   const { user, isLoading, error, loginWithGoogle, logout } = useUser();
+  const { isUnlocked } = useAccess();
   const [isOpen, setIsOpen] = useState(false);
 
   const handleGoogleSuccess = (response: CredentialResponse) => {
@@ -85,6 +87,9 @@ const UserSelector: React.FC = () => {
   }
 
   // ── Not logged in ──────────────────────────────────────────────────────────
+  // Google button is only shown once the access gate is unlocked
+  if (!isUnlocked) return null;
+
   return (
     <div className="user-selector">
       <div className="user-selector__google-wrapper">

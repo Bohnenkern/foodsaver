@@ -14,6 +14,7 @@ import CameraView from './components/CameraView';
 import ItemFormModal from './components/ItemFormModal';
 import BarcodeScanner from './components/BarcodeScanner';
 import ChatModal from './components/ChatModal';
+import { AccessProvider } from './context/AccessContext';
 
 const AppShell: React.FC = () => {
   const { user } = useUser();
@@ -112,9 +113,11 @@ const AppShell: React.FC = () => {
 const App: React.FC = () => (
   <UserProvider>
     <BrowserRouter>
-      <AppProvider>
-        <AppShell />
-      </AppProvider>
+      <AccessProvider>
+        <AppProvider>
+          <AppShell />
+        </AppProvider>
+      </AccessProvider>
     </BrowserRouter>
   </UserProvider>
 );

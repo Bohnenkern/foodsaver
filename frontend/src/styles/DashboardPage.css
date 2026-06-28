@@ -81,6 +81,76 @@
   flex-shrink: 0;
 }
 
+/* ── Password gate ───────────────────────────────────────────────────────────── */
+.dashboard__gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.dashboard__gate-form {
+  display: flex;
+  width: 100%;
+  gap: var(--space-2);
+}
+
+.dashboard__gate-input {
+  flex: 1;
+  height: 42px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  transition: border-color var(--transition-fast);
+  outline: none;
+}
+.dashboard__gate-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(109,124,42,0.12);
+}
+.dashboard__gate-input--error {
+  border-color: var(--color-critical);
+  box-shadow: 0 0 0 3px rgba(184,64,64,0.1);
+}
+
+.dashboard__gate-btn {
+  height: 42px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  white-space: nowrap;
+}
+.dashboard__gate-btn:hover {
+  background: var(--color-primary-dark);
+}
+
+.dashboard__gate-error {
+  font-size: var(--text-xs);
+  color: var(--color-critical);
+  margin: 0;
+}
+
+.dashboard__gate-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  margin: 0;
+  text-align: center;
+}
+
+
 /* ── Error banner ───────────────────────────────────────────────────────────── */
 .dashboard__error {
   background: var(--color-critical-bg);
