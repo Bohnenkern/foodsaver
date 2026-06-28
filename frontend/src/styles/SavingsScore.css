@@ -1,4 +1,5 @@
-/* SavingsScore.css */
+/* SavingsScore – cleaner light variant.
+   Hero card keeps green/red theme but lighter and without glow effects. */
 
 .savings-score {
   display: flex;
@@ -9,24 +10,24 @@
 /* ── Hero ───────────────────────────────────────────────────────────────────── */
 .savings-score__hero {
   border-radius: var(--radius-xl);
-  padding: var(--space-8) var(--space-8) var(--space-6);
+  padding: var(--space-6) var(--space-6) var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   position: relative;
   overflow: hidden;
 }
 
 .savings-score__hero--green {
-  background: linear-gradient(135deg, #052e16 0%, #14532d 60%, #166534 100%);
-  border: 1px solid rgba(74, 222, 128, 0.3);
-  box-shadow: 0 0 40px rgba(74, 222, 128, 0.12), var(--shadow-lg);
+  background: linear-gradient(135deg, #2D4A10 0%, #3D5F18 60%, #4A7020 100%);
+  border: 1px solid rgba(110,140,50,0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .savings-score__hero--red {
-  background: linear-gradient(135deg, #2d0a0a 0%, #4c1414 60%, #7f1d1d 100%);
-  border: 1px solid rgba(248, 113, 113, 0.3);
-  box-shadow: 0 0 40px rgba(248, 113, 113, 0.12), var(--shadow-lg);
+  background: linear-gradient(135deg, #5A1A1A 0%, #7A2020 60%, #922A2A 100%);
+  border: 1px solid rgba(180,80,80,0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .savings-score__hero-main {
@@ -36,67 +37,57 @@
 }
 
 .savings-score__hero-eyebrow {
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-size: var(--text-xs);
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255,255,255,0.55);
 }
 
 .savings-score__hero-amount {
-  font-size: 4rem;
+  font-size: 3.5rem;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.02em;
-  color: #fff;
+  letter-spacing: -0.03em;
 }
 
-.savings-score__hero--green .savings-score__hero-amount {
-  color: #86efac;
-  text-shadow: 0 0 40px rgba(74, 222, 128, 0.5);
-}
-
-.savings-score__hero--red .savings-score__hero-amount {
-  color: #fca5a5;
-  text-shadow: 0 0 40px rgba(248, 113, 113, 0.5);
-}
+.savings-score__hero--green .savings-score__hero-amount { color: #A8D878; }
+.savings-score__hero--red   .savings-score__hero-amount { color: #F4A0A0; }
 
 .savings-score__hero-sub {
   font-size: var(--text-xs);
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255,255,255,0.4);
   line-height: 1.5;
 }
 
 .savings-score__streak-chip {
   position: absolute;
   bottom: 3.5rem;
-  right: var(--space-6);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: #fb923c;
-  background: rgba(251, 146, 60, 0.18);
-  border: 1px solid rgba(251, 146, 60, 0.35);
+  right: var(--space-5);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #F0B060;
+  background: rgba(240,176,96,0.15);
+  border: 1px solid rgba(240,176,96,0.3);
   border-radius: var(--radius-full);
-  padding: 3px 10px;
-  letter-spacing: 0.02em;
+  padding: 2px 10px;
 }
 
-/* Illustration + level badge row */
 .savings-score__illustration {
-  flex-shrink: 0;
-  width: 72px;
-  height: 72px;
   position: absolute;
-  top: var(--space-6);
-  right: var(--space-6);
-  opacity: 0.85;
+  top: var(--space-5);
+  right: var(--space-5);
+  width: 64px;
+  height: 64px;
+  opacity: 0.7;
+  flex-shrink: 0;
 }
-
 .savings-score__illustration svg {
   width: 100%;
   height: 100%;
 }
 
+/* ── Level / progress bar ───────────────────────────────────────────────────── */
 .savings-score__level-badge {
   display: flex;
   flex-direction: column;
@@ -107,15 +98,15 @@
 .savings-score__level-badge-text {
   font-size: var(--text-xs);
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255,255,255,0.4);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .savings-score__bar-wrap {
   width: 100%;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  height: 3px;
+  background: rgba(255,255,255,0.1);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
@@ -123,18 +114,12 @@
 .savings-score__bar-fill {
   height: 100%;
   border-radius: var(--radius-full);
-  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
 }
+.savings-score__hero--green .savings-score__bar-fill { background: #A8D878; }
+.savings-score__hero--red   .savings-score__bar-fill { background: #F4A0A0; }
 
-.savings-score__hero--green .savings-score__bar-fill {
-  background: linear-gradient(90deg, #16a34a, #4ade80);
-}
-
-.savings-score__hero--red .savings-score__bar-fill {
-  background: linear-gradient(90deg, #dc2626, #f87171);
-}
-
-/* ── Metric cards ───────────────────────────────────────────────────────────── */
+/* ── Metric cards grid ──────────────────────────────────────────────────────── */
 .savings-score__cards {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -148,33 +133,18 @@
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-1);
-  transition: border-color var(--transition-fast);
   min-width: 0;
   overflow: hidden;
 }
 
-.savings-score__card-label,
-.savings-score__card-sub {
-  overflow-wrap: break-word;
-  word-break: break-word;
-  width: 100%;
-}
-
-.savings-score__card--green { border-color: rgba(74, 222, 128, 0.25); }
-.savings-score__card--red   { border-color: rgba(248, 113, 113, 0.25); }
-.savings-score__card--blue  { border-color: rgba(96, 165, 250, 0.25); }
-.savings-score__card--amber { border-color: rgba(251, 191, 36, 0.25); }
-
-.savings-score__card-icon {
-  width: 36px;
-  height: 36px;
-  margin-bottom: var(--space-1);
-}
+.savings-score__card--green { border-top: 2px solid var(--color-ok); }
+.savings-score__card--red   { border-top: 2px solid var(--color-critical); }
+.savings-score__card--blue  { border-top: 2px solid #5B8AC4; }
+.savings-score__card--amber { border-top: 2px solid var(--color-warning); }
 
 .savings-score__card-emoji {
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   line-height: 1;
   margin-bottom: var(--space-1);
 }
@@ -182,31 +152,30 @@
 .savings-score__card-value {
   font-size: var(--text-xl);
   font-weight: 700;
-  color: var(--color-text);
   line-height: 1;
+  color: var(--color-text);
 }
-
-.savings-score__card--green .savings-score__card-value { color: var(--color-primary); }
+.savings-score__card--green .savings-score__card-value { color: var(--color-ok); }
 .savings-score__card--red   .savings-score__card-value { color: var(--color-critical); }
-.savings-score__card--blue  .savings-score__card-value { color: #60a5fa; }
-.savings-score__card--amber .savings-score__card-value { color: #fbbf24; }
+.savings-score__card--blue  .savings-score__card-value { color: #5B8AC4; }
+.savings-score__card--amber .savings-score__card-value { color: var(--color-warning); }
 
 .savings-score__card-content {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-
 .savings-score__card-label {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text);
   margin-top: var(--space-1);
+  word-break: break-word;
 }
-
 .savings-score__card-sub {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+  word-break: break-word;
 }
 
 /* ── Empty state ────────────────────────────────────────────────────────────── */
@@ -222,17 +191,13 @@
   .savings-score__hero {
     padding: var(--space-5);
   }
-
   .savings-score__hero-amount {
     font-size: 2.75rem;
   }
-
   .savings-score__illustration {
     display: none;
   }
-
   .savings-score__cards {
-    grid-template-columns: 1fr 1fr;
     gap: var(--space-2);
   }
 }
